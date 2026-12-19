@@ -1,0 +1,1350 @@
+import { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Download,
+  Printer,
+  RotateCcw,
+  Search,
+  Upload,
+} from 'lucide-react';
+import type {
+  AcademicSemester,
+  ClassProgressSummary,
+  ERaporState,
+  NavSection,
+  Semester,
+  UserProfile,
+  UserRole,
+} from '../types';
+import { DEFAULT_SCHOOL_NAME } from '../data/seed';
+import {
+  formatDateId,
+  getBioCompletenessSummary,
+  getGradeCompletion,
+  getMetaCompletion,
+  getP5Completion,
+  getPklCompletion,
+  toRoman,
+} from '../utils/format';
+
+interface DashboardViewProps {
+  state: ERaporState;
+  userRole?: UserRole;
+  allowedSemesters?: Semester[];
+  allClassesProgress?: ClassProgressSummary[];
+  allUsers?: UserProfile[];
+  activeClassId?: string;
+  onSelectClass?: (classId: string) => void;
+  onUpdateTitiMangsa?: (tempat: string, tanggal: string) => void;
+  onChangeActiveSemester: (sem: Semester) => void;
+  onNavigate: (section: NavSection) => void;
+  onNavigateStudentsIncomplete?: () => void;
+  onQuickPrint: (studentId: string, semester: Semester) => void;
+  onExportJson: () => void;
+  onImportJsonClick: () => void;
+  onResetDemoClick: () => void;
+}
+
+const ALL_SEMESTERS: Semester[] = [1, 2, 3, 4, 5, 6];
+
+function ProgressBar({ percent }: { percent: number }) {
+  const color =
+    percent >= 100 ? 'bg-emerald-600' : percent > 0 ? 'bg-amber-500' : 'bg-slate-300';
+  return (
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+      <div
+        className={`h-full transition-all duration-200 ${color}`}
+        style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
+      />
+    </div>
+  );
+}
+
+function StatusText({ percent }: { percent: number }) {
+  if (percent >= 100) {
+    return <span className="font-medium text-emerald-700">Lengkap</span>;
+  }
+  if (percent > 0) {
+    return <span className="font-medium text-amber-700">Sebagian</span>;
+  }
+  return <span className="text-slate-500">Belum diisi</span>;
+}
+
+export function DashboardView({
+  state,
+  userRole = 'admin',
+  allowedSemesters,
+  allClassesProgress,
+  allUsers,
+  activeClassId,
+  onSelectClass,
+  onUpdateTitiMangsa,
+  onChangeActiveSemester,
+  onNavigate,
+  onNavigateStudentsIncomplete,
+  onQuickPrint,
+  onExportJson,
+  onImportJsonClick,
+  onResetDemoClick,
+}: DashboardViewProps) {
+  const [studentQuery, setStudentQuery] = useState('');
+
+  const visibleSemesters = useMemo(
+    () =>
+      allowedSemesters && allowedSemesters.length > 0
+        ? ALL_SEMESTERS.filter((s) => allowedSemesters.includes(s))
+        : ALL_SEMESTERS,
+    [allowedSemesters]
+  );
+
+  const totalStudents = state.students.length;
+  const maleCount = state.students.filter((s) => s.jenisKelamin === 'L').length;
+  const femaleCount = state.students.filter((s) => s.jenisKelamin === 'P').length;
+  const activeSetting = state.semesterSettings[state.activeSemester];
+  const isPklActive = state.activeSemester === 6;
+
+  const activeMainCompletion = isPklActive
+    ? getPklCompletion(state)
+    : getGradeCompletion(state, state.activeSemester as AcademicSemester);
+
+  const activeSecondaryCompletion = isPklActive
+    ? null
+    : getP5Completion(state, state.activeSemester as AcademicSemester);
+
+  const activeEkskulCompletion = isPklActive
+    ? null
+    : getMetaCompletion(state, state.activeSemester as AcademicSemester);
+
+  const bioSummary = useMemo(
+    () => getBioCompletenessSummary(state.students),
+    [state.students]
+  );
+
+  const p5NeedsAttention = !isPklActive && (activeSecondaryCompletion?.percent ?? 0) < 100;
+
+  const waliTitiMangsaReady =
+    activeSetting.namaWaliKelas.trim() !== '' &&
+    activeSetting.tempatTitiMangsa.trim() !== '' &&
+    activeSetting.tanggalTitiMangsa.trim() !== '';
+
+  const pklAttendanceNotesReady = useMemo(() => {
+    if (!isPklActive || totalStudents === 0) return { filled: 0, total: totalStudents, ready: false };
+    let filled = 0;
+    for (const s of state.students) {
+      const rec = state.pklRecords[s.id];
+      if (rec && rec.tempatPkl.trim() !== '' && rec.catatan.trim() !== '') filled++;
+    }
+    return { filled, total: totalStudents, ready: filled === totalStudents };
+  }, [isPklActive, state.pklRecords, state.students, totalStudents]);
+
+  const sortedStudents = useMemo(
+    () => state.students.slice().sort((a, b) => a.noUrut - b.noUrut),
+    [state.students]
+  );
+
+  const filteredStudents = useMemo(() => {
+    const q = studentQuery.trim().toLowerCase();
+    if (!q) return sortedStudents;
+    return sortedStudents.filter(
+      (s) =>
+        s.namaLengkap.toLowerCase().includes(q) ||
+        s.nis.toLowerCase().includes(q) ||
+        s.nisn.toLowerCase().includes(q)
+    );
+  }, [sortedStudents, studentQuery]);
+
+  const globalStats = useMemo(() => {
+    const classList = allClassesProgress ?? [];
+    const totalGlobalStudents = classList.reduce((sum, c) => sum + c.studentCount, 0);
+    const totalGlobalMale = classList.reduce((sum, c) => sum + c.maleCount, 0);
+    const totalGlobalFemale = classList.reduce((sum, c) => sum + c.femaleCount, 0);
+    const totalClasses = classList.length;
+    const avgCompletionPercent =
+      totalClasses > 0
+        ? Math.round(
+            classList.reduce((sum, c) => sum + c.completionPercent, 0) / totalClasses
+          )
+        : 0;
+    const completedClassesCount = classList.filter((c) => c.completionPercent >= 100).length;
+
+    const usersList = allUsers ?? [];
+    const waliAccounts = usersList.filter((u) => u.role === 'wali_kelas');
+    const activeWaliAccounts = waliAccounts.filter((u) => u.isActive).length;
+    const adminAccounts = usersList.filter((u) => u.role === 'admin').length;
+    const missingWaliAccounts = Math.max(0, totalClasses - activeWaliAccounts);
+
+    return {
+      totalStudents: totalClasses > 0 ? totalGlobalStudents : totalStudents,
+      maleCount: totalClasses > 0 ? totalGlobalMale : maleCount,
+      femaleCount: totalClasses > 0 ? totalGlobalFemale : femaleCount,
+      totalClasses,
+      avgCompletionPercent,
+      completedClassesCount,
+      totalWaliAccounts: waliAccounts.length,
+      activeWaliAccounts,
+      adminAccounts,
+      missingWaliAccounts,
+    };
+  }, [allClassesProgress, allUsers, totalStudents, maleCount, femaleCount]);
+
+  const schoolDisplayName = state.school.namaSekolah?.trim() || DEFAULT_SCHOOL_NAME;
+
+  return (
+    <div className="space-y-6 sm:space-y-8">
+      {/* Header & Active Semester Switcher */}
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:pb-6 lg:flex-row lg:items-end">
+        <div>
+          <p className="text-xs font-medium text-slate-500">
+            {schoolDisplayName} · NPSN {state.school.npsn || '-'}
+          </p>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Dashboard J-Rapor
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+            Ringkasan data peserta didik, kelengkapan nilai Kurikulum Merdeka, dan pintasan cetak rapor.
+          </p>
+        </div>
+        {userRole !== 'admin' && (
+          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-slate-200/70 p-1 self-start lg:self-auto">
+            {visibleSemesters.map((sem) => {
+              const active = state.activeSemester === sem;
+              return (
+                <button
+                  key={sem}
+                  type="button"
+                  onClick={() => onChangeActiveSemester(sem)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Sem {toRoman(sem)}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* KPI Strip — Global School KPIs for Admin, Class KPIs for Wali Kelas */}
+      {userRole === 'admin' ? (
+        <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div className="p-4 sm:border-b sm:border-r sm:border-slate-200 sm:p-5 lg:border-b-0 lg:border-r-0">
+            <p className="text-xs font-medium text-slate-500">Total Seluruh Siswa</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+              {globalStats.totalStudents}
+            </p>
+            <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
+              {globalStats.maleCount} Laki-laki · {globalStats.femaleCount} Perempuan
+            </p>
+          </div>
+
+          <div className="p-4 sm:border-b sm:border-slate-200 sm:p-5 lg:border-b-0">
+            <p className="text-xs font-medium text-slate-500">Total Kelas Aktif</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+              {globalStats.totalClasses}
+            </p>
+            <p className="mt-1.5 text-xs text-slate-600 truncate">
+              Kelas terpilih: {activeSetting.kelas || '-'} (Fase {activeSetting.fase})
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('classes_users')}
+            className="group p-4 text-left transition-colors hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none sm:border-r sm:border-slate-200 sm:p-5 lg:border-r-0"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-500">Total Akun Wali Kelas</p>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-400 transition-colors group-hover:text-slate-900">
+                Kelola
+                <ArrowRight className="h-3 w-3" />
+              </span>
+            </div>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+              {globalStats.totalWaliAccounts}
+            </p>
+            <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
+              {globalStats.activeWaliAccounts} akun aktif · {globalStats.adminAccounts} admin
+            </p>
+            {globalStats.missingWaliAccounts > 0 && (
+              <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-amber-700 tabular-nums">
+                <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                {globalStats.missingWaliAccounts} wali kelas belum punya akun
+              </p>
+            )}
+          </button>
+
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-slate-500">Rata-rata Progres Input</p>
+            <p
+              className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl ${
+                globalStats.avgCompletionPercent >= 100 ? 'text-emerald-700' : 'text-slate-900'
+              }`}
+            >
+              {globalStats.avgCompletionPercent}%
+            </p>
+            <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
+              {globalStats.completedClassesCount} dari {globalStats.totalClasses} kelas tuntas 100%
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-white lg:grid-cols-4">
+            <div className="min-w-0 border-b border-r border-slate-200 p-3.5 sm:p-5 lg:border-b-0">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+                Total Peserta Didik
+              </p>
+              <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+                {totalStudents}
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs">
+                {maleCount} L · {femaleCount} P
+              </p>
+            </div>
+
+            <div className="min-w-0 border-b border-slate-200 p-3.5 sm:p-5 lg:border-b-0 lg:border-r">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+                Kelas & Fase Aktif
+              </p>
+              <p className="mt-1.5 break-words text-xl font-bold leading-tight tracking-tight text-slate-900 sm:mt-2 sm:text-3xl">
+                {activeSetting.kelas || '-'}
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-slate-600 sm:mt-1.5 sm:text-xs">
+                Fase {activeSetting.fase} · Sem {toRoman(state.activeSemester)} · {activeSetting.tahunPelajaran}
+              </p>
+            </div>
+
+            <div className="min-w-0 border-r border-slate-200 p-3.5 sm:p-5">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+                {isPklActive ? 'Kelengkapan PKL' : `Nilai Sem ${toRoman(state.activeSemester)}`}
+              </p>
+              <p
+                className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl ${
+                  activeMainCompletion.percent >= 100 ? 'text-emerald-700' : 'text-slate-900'
+                }`}
+              >
+                {activeMainCompletion.percent}%
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs">
+                {activeMainCompletion.filled}/{activeMainCompletion.total}{' '}
+                {isPklActive ? 'siswa selesai' : 'entri nilai terisi'}
+              </p>
+            </div>
+
+            <div className="min-w-0 p-3.5 sm:p-5">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+                {isPklActive ? 'Titi Mangsa Rapor' : `Capaian P5 Sem ${toRoman(state.activeSemester)}`}
+              </p>
+              {isPklActive ? (
+                <>
+                  <p className="mt-1.5 text-base font-bold leading-snug tracking-tight text-slate-900 sm:mt-2 sm:text-xl">
+                    {formatDateId(activeSetting.tanggalTitiMangsa)}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-600 sm:mt-2 sm:text-xs">
+                    Wali: {activeSetting.namaWaliKelas || '-'}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p
+                    className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl ${
+                      (activeSecondaryCompletion?.percent ?? 0) >= 100
+                        ? 'text-emerald-700'
+                        : 'text-slate-900'
+                    }`}
+                  >
+                    {activeSecondaryCompletion?.percent ?? 0}%
+                  </p>
+                  <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs">
+                    {(activeSecondaryCompletion?.total ?? 0) === 0
+                      ? 'Belum ada proyek aktif'
+                      : `${activeSecondaryCompletion?.filled ?? 0}/${activeSecondaryCompletion?.total ?? 0} dimensi · ${activeSecondaryCompletion?.activeProjects ?? 0} proyek`}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Indikator Kesiapan Cetak Rapor Semester Aktif */}
+          <div className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3.5 sm:px-5 md:flex-row md:items-center">
+            <div className="flex flex-col items-start gap-2.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('wali-titi-mangsa-card')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
+              >
+                {waliTitiMangsaReady ? (
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                )}
+                <span>
+                  <span className="text-slate-600">Wali Kelas & Titi Mangsa:</span>{' '}
+                  <span
+                    className={
+                      waliTitiMangsaReady
+                        ? 'font-medium text-emerald-700'
+                        : 'font-medium text-amber-700'
+                    }
+                  >
+                    {waliTitiMangsaReady
+                      ? `Siap (${activeSetting.namaWaliKelas})`
+                      : 'Belum lengkap'}
+                  </span>
+                </span>
+              </button>
+
+              {isPklActive ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('pkl')}
+                  className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
+                >
+                  {pklAttendanceNotesReady.ready ? (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
+                  ) : (
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                  )}
+                  <span>
+                    <span className="text-slate-600">Penempatan & Catatan PKL:</span>{' '}
+                    <span
+                      className={`tabular-nums font-medium ${
+                        pklAttendanceNotesReady.ready ? 'text-emerald-700' : 'text-amber-700'
+                      }`}
+                    >
+                      {pklAttendanceNotesReady.filled}/{pklAttendanceNotesReady.total} siswa lengkap
+                    </span>
+                  </span>
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('extracurricular')}
+                    className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
+                  >
+                    {(activeEkskulCompletion?.percent ?? 0) >= 100 ? (
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                    )}
+                    <span>
+                      <span className="text-slate-600">Ekskul & Kehadiran:</span>{' '}
+                      <span
+                        className={`tabular-nums font-medium ${
+                          (activeEkskulCompletion?.percent ?? 0) >= 100
+                            ? 'text-emerald-700'
+                            : 'text-amber-700'
+                        }`}
+                      >
+                        {activeEkskulCompletion?.filled ?? 0}/{activeEkskulCompletion?.total ?? 0} siswa (
+                        {activeEkskulCompletion?.percent ?? 0}%)
+                      </span>
+                    </span>
+                  </button>
+
+                  {p5NeedsAttention && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('p5')}
+                      className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
+                    >
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                      <span>
+                        <span className="text-slate-600">Penilaian P5:</span>{' '}
+                        <span className="tabular-nums font-medium text-amber-700">
+                          {activeSecondaryCompletion?.total === 0
+                            ? 'Belum ada proyek aktif'
+                            : `${activeSecondaryCompletion?.percent ?? 0}% selesai`}
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onQuickPrint(sortedStudents[0]?.id ?? '', state.activeSemester)}
+              className="inline-flex w-full items-center justify-between gap-1.5 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 md:w-auto md:justify-start md:border-t-0 md:pt-0"
+            >
+              <span>Buka pratinjau cetak</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Admin: All-Classes Progress Summary */}
+      {userRole === 'admin' && allClassesProgress && allClassesProgress.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Ringkasan Progres Semua Kelas
+              </h2>
+              <p className="text-xs text-slate-500">
+                Pantau progres pengisian rapor tiap rombongan belajar. Klik aksi untuk langsung mengelola atau mencetak kelas tersebut.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('classes_users')}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 self-start sm:self-auto"
+            >
+              Kelola kelas & akun
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {/* Mobile cards */}
+          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white md:hidden">
+            {allClassesProgress.map((item) => {
+              const isCurrentCls = item.classRoom.id === activeClassId;
+              const isEmptyClass = item.studentCount === 0;
+              const isSem6 = item.classRoom.activeSemester === 6;
+              return (
+                <div
+                  key={item.classRoom.id}
+                  onClick={() => onSelectClass?.(item.classRoom.id)}
+                  className={`cursor-pointer p-4 transition-colors hover:bg-slate-50 ${
+                    isCurrentCls ? 'bg-slate-50/90' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {item.classRoom.name}
+                      {isCurrentCls && (
+                        <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                      )}
+                    </p>
+                    <span className="text-xs font-semibold text-slate-800 tabular-nums">
+                      {item.completionPercent}%
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Fase {item.classRoom.fase} · Sem {toRoman(item.classRoom.activeSemester)} ·{' '}
+                    {item.studentCount} siswa · Wali: {item.classRoom.waliKelasName || '-'}
+                  </p>
+                  <div className="mt-2.5 space-y-1.5">
+                    <ProgressBar percent={item.completionPercent} />
+                    <p className="text-[11px] text-slate-600 tabular-nums">
+                      {isEmptyClass
+                        ? 'Belum ada siswa'
+                        : isSem6
+                          ? `PKL ${item.pklPercent ?? item.completionPercent}% (${item.completionDetail})`
+                          : `Nilai ${item.completionPercent}% · Ekskul ${item.ekskulPercent ?? 0}% · P5 ${
+                              item.p5Percent !== null && item.p5Percent !== undefined
+                                ? `${item.p5Percent}%`
+                                : '-'
+                            }${
+                              item.isKelasXII &&
+                              item.pklPercent !== null &&
+                              item.pklPercent !== undefined &&
+                              item.pklPercent > 0
+                                ? ` · PKL ${item.pklPercent}%`
+                                : ''
+                            }`}
+                    </p>
+                  </div>
+                  <div className="mt-3 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectClass?.(item.classRoom.id);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        isCurrentCls
+                          ? 'border-slate-900 bg-slate-900 text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white'
+                      }`}
+                    >
+                      {isEmptyClass ? (
+                        <>
+                          <ArrowRight className="h-3 w-3" />
+                          Pilih / Kelola
+                        </>
+                      ) : (
+                        <>
+                          <Printer className="h-3 w-3" />
+                          Lihat / Cetak
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Tablet/Desktop table */}
+          <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
+            <table className="w-full min-w-[780px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600">
+                  <th className="px-4 py-3">Kelas</th>
+                  <th className="px-4 py-3">Wali Kelas</th>
+                  <th className="px-4 py-3 text-center">Siswa</th>
+                  <th className="px-4 py-3 w-44">Progres Rapor</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {allClassesProgress.map((item) => {
+                  const isCurrentCls = item.classRoom.id === activeClassId;
+                  const isEmptyClass = item.studentCount === 0;
+                  const isSem6 = item.classRoom.activeSemester === 6;
+                  return (
+                    <tr
+                      key={item.classRoom.id}
+                      onClick={() => onSelectClass?.(item.classRoom.id)}
+                      className={`cursor-pointer transition-colors hover:bg-slate-50 ${
+                        isCurrentCls ? 'bg-slate-50' : ''
+                      }`}
+                    >
+                      <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
+                        {item.classRoom.name}
+                        <span className="ml-2 font-normal text-xs text-slate-500">
+                          Fase {item.classRoom.fase} · Sem {toRoman(item.classRoom.activeSemester)}
+                        </span>
+                        {isCurrentCls && (
+                          <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">
+                        {item.classRoom.waliKelasName || '-'}
+                      </td>
+                      <td className="px-4 py-3 text-center font-mono text-xs text-slate-700 tabular-nums">
+                        {item.studentCount}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <ProgressBar percent={item.completionPercent} />
+                          <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                            {item.completionPercent}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                        {isEmptyClass ? (
+                          <span className="text-slate-400">Belum ada siswa</span>
+                        ) : isSem6 ? (
+                          <span>
+                            PKL <span className="font-medium text-slate-800">{item.pklPercent ?? item.completionPercent}%</span>
+                            <span className="ml-1.5 text-[11px] text-slate-400">({item.completionDetail})</span>
+                          </span>
+                        ) : (
+                          <span>
+                            Nilai <span className="font-medium text-slate-800">{item.completionPercent}%</span>
+                            {' · '}
+                            Ekskul <span className="font-medium text-slate-800">{item.ekskulPercent ?? 0}%</span>
+                            {' · '}
+                            P5{' '}
+                            <span className="font-medium text-slate-800">
+                              {item.p5Percent !== null && item.p5Percent !== undefined
+                                ? `${item.p5Percent}%`
+                                : '-'}
+                            </span>
+                            {item.isKelasXII &&
+                              item.pklPercent !== null &&
+                              item.pklPercent !== undefined &&
+                              item.pklPercent > 0 && (
+                                <>
+                                  {' · '}
+                                  PKL <span className="font-medium text-slate-800">{item.pklPercent}%</span>
+                                </>
+                              )}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectClass?.(item.classRoom.id);
+                          }}
+                          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                            isCurrentCls
+                              ? 'border-slate-900 bg-slate-900 text-white'
+                              : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white'
+                          }`}
+                        >
+                          {isEmptyClass ? (
+                            <>
+                              <ArrowRight className="h-3 w-3" />
+                              Pilih / Kelola
+                            </>
+                          ) : (
+                            <>
+                              <Printer className="h-3 w-3" />
+                              Lihat / Cetak
+                            </>
+                          )}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* Wali Kelas: Titi Mangsa Quick Card */}
+      {userRole === 'wali_kelas' && onUpdateTitiMangsa && (
+        <section
+          id="wali-titi-mangsa-card"
+          className="scroll-mt-20 rounded-lg border border-slate-200 bg-white p-4 sm:p-5"
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Pengaturan Titi Mangsa Rapor ({activeSetting.kelas})
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Tempat dan tanggal penandatanganan rapor oleh Wali Kelas ({activeSetting.namaWaliKelas || '-'}).
+              </p>
+            </div>
+            <div className="w-full space-y-2 sm:w-auto sm:min-w-[320px]">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block min-w-0">
+                  <span className="text-[11px] font-medium text-slate-600">Tempat</span>
+                  <input
+                    type="text"
+                    value={activeSetting.tempatTitiMangsa}
+                    onChange={(e) =>
+                      onUpdateTitiMangsa(e.target.value, activeSetting.tanggalTitiMangsa)
+                    }
+                    placeholder="Cirebon"
+                    className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-1.5"
+                  />
+                </label>
+                <label className="block min-w-0">
+                  <span className="text-[11px] font-medium text-slate-600">Tanggal Rapor</span>
+                  <input
+                    type="date"
+                    value={activeSetting.tanggalTitiMangsa}
+                    onChange={(e) =>
+                      onUpdateTitiMangsa(activeSetting.tempatTitiMangsa, e.target.value)
+                    }
+                    className="mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 tabular-nums focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-1.5"
+                  />
+                </label>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Pratinjau:{' '}
+                <span className="font-medium text-slate-700">
+                  {activeSetting.tempatTitiMangsa || 'Cirebon'},{' '}
+                  {formatDateId(activeSetting.tanggalTitiMangsa)}
+                </span>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Main 2-column content: Compact for Admin, Full for Wali Kelas */}
+      {userRole === 'admin' ? (
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+          {/* Compact Kelengkapan Input per Semester (Kelas Terpilih) */}
+          <section className="flex flex-col rounded-lg border border-slate-200 bg-white xl:col-span-6">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 px-4 py-3">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Kelengkapan Input per Semester
+                </h2>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Kelas terpilih: <span className="font-medium text-slate-700">{activeSetting.kelas || '-'}</span> · Fase {activeSetting.fase} · Wali: {activeSetting.namaWaliKelas || '-'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate(state.activeSemester === 6 ? 'pkl' : 'grades')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0"
+              >
+                Lanjut input
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-100 bg-slate-50/60 px-4 py-2 text-[11px]">
+              <span className="inline-flex items-center gap-1">
+                {waliTitiMangsaReady ? (
+                  <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                )}
+                <span className={waliTitiMangsaReady ? 'font-medium text-emerald-700' : 'font-medium text-amber-700'}>
+                  Titi Mangsa {waliTitiMangsaReady ? 'Siap' : 'Belum lengkap'}
+                </span>
+              </span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (bioSummary.incompleteCount > 0 && onNavigateStudentsIncomplete) {
+                    onNavigateStudentsIncomplete();
+                  } else {
+                    onNavigate('students');
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-left transition-colors hover:underline"
+              >
+                {bioSummary.incompleteCount === 0 ? (
+                  <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                )}
+                <span
+                  className={`font-medium tabular-nums ${
+                    bioSummary.incompleteCount === 0 ? 'text-emerald-700' : 'text-amber-700'
+                  }`}
+                >
+                  {bioSummary.incompleteCount === 0
+                    ? `Biodata Lengkap (${bioSummary.completeCount}/${bioSummary.total})`
+                    : `Biodata: ${bioSummary.incompleteCount} belum lengkap`}
+                </span>
+              </button>
+
+              {p5NeedsAttention && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('p5')}
+                  className="inline-flex items-center gap-1 font-medium text-amber-700 transition-colors hover:underline tabular-nums"
+                >
+                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                  P5: {activeSecondaryCompletion?.total === 0 ? 'Belum aktif' : `${activeSecondaryCompletion?.percent ?? 0}%`}
+                </button>
+              )}
+            </div>
+
+            <div className="divide-y divide-slate-100">
+              {visibleSemesters.map((sem) => {
+                const isCurrent = sem === state.activeSemester;
+                if (sem === 6) {
+                  const pkl = getPklCompletion(state);
+                  return (
+                    <button
+                      key={sem}
+                      type="button"
+                      onClick={() => onChangeActiveSemester(sem)}
+                      className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 ${
+                        isCurrent ? 'bg-slate-50' : ''
+                      }`}
+                    >
+                      <span className="font-medium text-slate-900 whitespace-nowrap">
+                        Sem VI (PKL)
+                        {isCurrent && (
+                          <span className="ml-1.5 text-[11px] font-medium text-emerald-700">· Aktif</span>
+                        )}
+                      </span>
+                      <div className="flex flex-1 items-center gap-2 max-w-[140px]">
+                        <ProgressBar percent={pkl.percent} />
+                        <span className="w-8 text-right font-medium text-slate-700 tabular-nums">
+                          {pkl.percent}%
+                        </span>
+                      </div>
+                      <span className="hidden text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:inline">
+                        {pkl.filled}/{pkl.total} siswa
+                      </span>
+                    </button>
+                  );
+                }
+                const g = getGradeCompletion(state, sem);
+                const m = getMetaCompletion(state, sem);
+                const p = getP5Completion(state, sem);
+                return (
+                  <button
+                    key={sem}
+                    type="button"
+                    onClick={() => onChangeActiveSemester(sem)}
+                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 ${
+                      isCurrent ? 'bg-slate-50' : ''
+                    }`}
+                  >
+                    <span className="font-medium text-slate-900 whitespace-nowrap">
+                      Sem {toRoman(sem)}
+                      {isCurrent && (
+                        <span className="ml-1.5 text-[11px] font-medium text-emerald-700">· Aktif</span>
+                      )}
+                    </span>
+                    <div className="flex flex-1 items-center gap-2 max-w-[140px]">
+                      <ProgressBar percent={g.percent} />
+                      <span className="w-8 text-right font-medium text-slate-700 tabular-nums">
+                        {g.percent}%
+                      </span>
+                    </div>
+                    <span className="hidden text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:inline">
+                      Ekskul {m.percent}% · P5 {p.total > 0 ? `${p.percent}%` : '-'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Compact Pintasan Cetak Rapor (Kelas Terpilih) */}
+          <section className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white xl:col-span-6">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 px-4 py-3">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Pintasan Cetak Rapor
+                </h2>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Pratinjau F4 Sem {toRoman(state.activeSemester)} ({activeSetting.kelas || '-'}).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onQuickPrint(sortedStudents[0]?.id ?? '', state.activeSemester)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0"
+              >
+                Buka cetak
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+
+            {sortedStudents.length > 0 && (
+              <div className="border-b border-slate-100 px-3 py-2">
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={studentQuery}
+                    onChange={(e) => setStudentQuery(e.target.value)}
+                    placeholder="Cari nama / NIS..."
+                    aria-label="Cari siswa untuk pratinjau cetak rapor"
+                    className="w-full rounded-md border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  />
+                </div>
+              </div>
+            )}
+
+            {sortedStudents.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center p-5 text-center">
+                <p className="text-xs text-slate-600">Belum ada data peserta didik pada kelas ini.</p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('students')}
+                  className="mt-2.5 rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+                >
+                  Tambah / Import Siswa
+                </button>
+              </div>
+            ) : filteredStudents.length === 0 ? (
+              <div className="p-5 text-center text-xs text-slate-500">
+                Tidak ada siswa yang cocok dengan &ldquo;{studentQuery}&rdquo;.
+              </div>
+            ) : (
+              <ul className="max-h-[188px] divide-y divide-slate-100 overflow-y-auto">
+                {filteredStudents.map((student) => (
+                  <li
+                    key={student.id}
+                    className="flex items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-slate-50"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium uppercase text-slate-900">
+                        <span className="mr-1.5 font-mono text-[11px] font-normal text-slate-400 tabular-nums">
+                          {String(student.noUrut).padStart(2, '0')}
+                        </span>
+                        {student.namaLengkap}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-slate-500 tabular-nums">
+                        NIS {student.nis || '-'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onQuickPrint(student.id, state.activeSemester)}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white whitespace-nowrap shrink-0"
+                    >
+                      <Printer className="h-3 w-3" />
+                      Pratinjau
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-12">
+          {/* Status Kelengkapan per Semester (Wali Kelas) */}
+          <section className="xl:col-span-7">
+            <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">
+                  Kelengkapan Input per Semester
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Klik baris semester untuk mengganti semester aktif.
+                  {visibleSemesters.includes(6) && ' Semester VI khusus PKL.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 self-start sm:self-auto shrink-0">
+                {p5NeedsAttention && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('p5')}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:text-amber-900 whitespace-nowrap shrink-0"
+                  >
+                    Penilaian P5 ({activeSecondaryCompletion?.percent ?? 0}%)
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate(state.activeSemester === 6 ? 'pkl' : 'grades')}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0"
+                >
+                  Lanjut input nilai
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Semester Cards */}
+            <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white md:hidden">
+              {visibleSemesters.map((sem) => {
+                const setting = state.semesterSettings[sem];
+                const isCurrent = sem === state.activeSemester;
+
+                if (sem === 6) {
+                  const pkl = getPklCompletion(state);
+                  return (
+                    <button
+                      key={sem}
+                      type="button"
+                      onClick={() => onChangeActiveSemester(sem)}
+                      className={`block w-full p-4 text-left transition-colors hover:bg-slate-50 ${
+                        isCurrent ? 'bg-slate-50' : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-slate-900">
+                          Semester VI (PKL)
+                          {isCurrent && (
+                            <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                          )}
+                        </span>
+                        <span className="text-xs">
+                          <StatusText percent={pkl.percent} />
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {setting.kelas} · Fase {setting.fase} · {pkl.filled}/{pkl.total} siswa PKL
+                      </p>
+                      <div className="mt-2.5 flex items-center gap-2.5">
+                        <ProgressBar percent={pkl.percent} />
+                        <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                          {pkl.percent}%
+                        </span>
+                      </div>
+                    </button>
+                  );
+                }
+
+                const g = getGradeCompletion(state, sem);
+                const m = getMetaCompletion(state, sem);
+                const p = getP5Completion(state, sem);
+                return (
+                  <button
+                    key={sem}
+                    type="button"
+                    onClick={() => onChangeActiveSemester(sem)}
+                    className={`block w-full p-4 text-left transition-colors hover:bg-slate-50 ${
+                      isCurrent ? 'bg-slate-50' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-slate-900">
+                        Semester {toRoman(sem)}
+                        {isCurrent && (
+                          <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                        )}
+                      </span>
+                      <span className="text-xs">
+                        <StatusText percent={g.percent} />
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                      {setting.kelas} · Fase {setting.fase} · Ekskul {m.percent}% · P5{' '}
+                      {p.total > 0 ? `${p.percent}%` : '-'}
+                    </p>
+                    <div className="mt-2.5 flex items-center gap-2.5">
+                      <ProgressBar percent={g.percent} />
+                      <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                        {g.percent}%
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tablet/Desktop Semester Table */}
+            <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
+              <table className="w-full min-w-[580px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600">
+                    <th className="px-4 py-3">Semester</th>
+                    <th className="px-4 py-3">Kelas / Fase</th>
+                    <th className="px-4 py-3 w-44">Progres Utama</th>
+                    <th className="px-4 py-3">Ekskul & P5</th>
+                    <th className="px-4 py-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {visibleSemesters.map((sem) => {
+                    const setting = state.semesterSettings[sem];
+                    const isCurrent = sem === state.activeSemester;
+                    const rowKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onChangeActiveSemester(sem);
+                      }
+                    };
+
+                    if (sem === 6) {
+                      const pkl = getPklCompletion(state);
+                      return (
+                        <tr
+                          key={sem}
+                          role="button"
+                          tabIndex={0}
+                          aria-current={isCurrent ? 'true' : undefined}
+                          onClick={() => onChangeActiveSemester(sem)}
+                          onKeyDown={rowKeyDown}
+                          className={`cursor-pointer transition-colors hover:bg-slate-100/70 focus-visible:bg-slate-100 focus-visible:outline-none ${
+                            isCurrent ? 'bg-slate-50' : ''
+                          }`}
+                        >
+                          <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">
+                            Semester VI (PKL)
+                            {isCurrent && (
+                              <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                            {setting.kelas} · Fase {setting.fase}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-2.5">
+                              <ProgressBar percent={pkl.percent} />
+                              <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                                {pkl.percent}%
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+                            {pkl.filled}/{pkl.total} siswa PKL
+                          </td>
+                          <td className="px-4 py-3 text-right text-xs whitespace-nowrap">
+                            <StatusText percent={pkl.percent} />
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    const g = getGradeCompletion(state, sem);
+                    const m = getMetaCompletion(state, sem);
+                    const p = getP5Completion(state, sem);
+
+                    return (
+                      <tr
+                        key={sem}
+                        role="button"
+                        tabIndex={0}
+                        aria-current={isCurrent ? 'true' : undefined}
+                        onClick={() => onChangeActiveSemester(sem)}
+                        onKeyDown={rowKeyDown}
+                        className={`cursor-pointer transition-colors hover:bg-slate-100/70 focus-visible:bg-slate-100 focus-visible:outline-none ${
+                          isCurrent ? 'bg-slate-50' : ''
+                        }`}
+                      >
+                        <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">
+                          Semester {toRoman(sem)}
+                          {isCurrent && (
+                            <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                          {setting.kelas} · Fase {setting.fase}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2.5">
+                            <ProgressBar percent={g.percent} />
+                            <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                              {g.percent}%
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                          Ekskul {m.percent}% · P5 {p.total > 0 ? `${p.percent}%` : '-'}
+                        </td>
+                        <td className="px-4 py-3 text-right text-xs whitespace-nowrap">
+                          <StatusText percent={g.percent} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Pintasan Cepat Cetak Rapor (Wali Kelas) */}
+          <section className="xl:col-span-5">
+            <div className="mb-3 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">
+                  Pintasan Cetak Rapor
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Buka pratinjau F4 Semester {toRoman(state.activeSemester)} ({activeSetting.kelas}).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('students')}
+                className="text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 self-start sm:self-auto"
+              >
+                Kelola siswa
+              </button>
+            </div>
+
+            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+              {sortedStudents.length > 0 && (
+                <div className="border-b border-slate-200 px-3 py-2.5">
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      value={studentQuery}
+                      onChange={(e) => setStudentQuery(e.target.value)}
+                      placeholder="Cari nama / NIS..."
+                      aria-label="Cari siswa untuk pratinjau cetak rapor"
+                      className="w-full rounded-md border border-slate-200 bg-slate-50/70 py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-1.5"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {sortedStudents.length === 0 ? (
+                <div className="p-8 text-center">
+                  <p className="text-sm text-slate-600">Belum ada data peserta didik.</p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('students')}
+                    className="mt-3 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+                  >
+                    Tambah Siswa Pertama
+                  </button>
+                </div>
+              ) : filteredStudents.length === 0 ? (
+                <div className="p-8 text-center text-xs text-slate-500">
+                  Tidak ada siswa yang cocok dengan &ldquo;{studentQuery}&rdquo;.
+                </div>
+              ) : (
+                <ul className="max-h-[340px] divide-y divide-slate-200 overflow-y-auto">
+                  {filteredStudents.map((student) => (
+                    <li
+                      key={student.id}
+                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium uppercase text-slate-900">
+                          <span className="mr-2 font-mono text-xs font-normal text-slate-400 tabular-nums">
+                            {String(student.noUrut).padStart(2, '0')}
+                          </span>
+                          {student.namaLengkap}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500 font-mono tabular-nums">
+                          NIS {student.nis || '-'} · {student.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onQuickPrint(student.id, state.activeSemester)}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white whitespace-nowrap shrink-0"
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        Pratinjau
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Backup & Manajemen Data */}
+      <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900">
+            {userRole === 'admin'
+              ? 'Cadangan & Pemulihan Data'
+              : 'Arsip & Cadangan Data Kelas'}
+          </h2>
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+            {userRole === 'admin'
+              ? `Seluruh perubahan tersinkronisasi otomatis ke Cloud Firestore. Backup JSON mencakup seluruh kelas, sedangkan Import JSON dan Reset Data hanya berlaku untuk kelas terpilih (${activeSetting.kelas || '-'}).`
+              : 'Seluruh perubahan tersinkronisasi otomatis ke Cloud Firestore. Ekspor berkas JSON secara berkala sebagai arsip cadangan kelas.'}
+          </p>
+        </div>
+        <div className="flex flex-col justify-between gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+            <button
+              type="button"
+              onClick={onExportJson}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 sm:w-auto sm:py-2"
+            >
+              <Download className="h-3.5 w-3.5" />
+              {userRole === 'admin' ? 'Backup Semua Kelas' : 'Export Backup JSON'}
+            </button>
+            {userRole === 'admin' && (
+              <button
+                type="button"
+                onClick={onImportJsonClick}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Import Kelas: {activeSetting.kelas || '-'}
+              </button>
+            )}
+          </div>
+          {userRole === 'admin' && (
+            <button
+              type="button"
+              onClick={onResetDemoClick}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-white px-3.5 py-2.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Kelas Terpilih: {activeSetting.kelas || '-'}
+            </button>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

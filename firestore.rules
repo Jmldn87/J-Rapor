@@ -1,0 +1,339 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Helpers
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasUserDoc() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isSignedIn() && hasUserDoc() && userDoc().isActive == true;
+    }
+
+    function isBootstrapAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email == 'jmldn87@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return (isActiveUser() && userDoc().role == 'admin') || isBootstrapAdminEmail();
+    }
+
+    function isWaliKelasFor(classId) {
+      return isActiveUser()
+        && userDoc().role == 'wali_kelas'
+        && userDoc().assignedClassId == classId;
+    }
+
+    function canAccessClass(classId) {
+      return isAdmin() || isWaliKelasFor(classId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Helpers
+    // -------------------------------------------------------------------------
+    function isValidSchoolProfile(data) {
+      return data.keys().hasAll(['namaSekolah', 'npsn'])
+        && data.keys().hasOnly([
+          'namaSekolah', 'npsn', 'nisNssNds', 'alamat', 'kodePos', 'telepon',
+          'kelurahan', 'kecamatan', 'kotaKabupaten', 'provinsi', 'website', 'email',
+          'namaKepalaSekolah', 'nipKepalaSekolah', 'programKeahlian', 'konsentrasiKeahlian',
+          'logoDataUrl', 'defaultTahunPelajaran', 'defaultTempatTitiMangsa', 'defaultTanggalTitiMangsa'
+        ])
+        && data.namaSekolah is string && data.namaSekolah.size() <= 200
+        && data.npsn is string && data.npsn.size() <= 32
+        && (!('nisNssNds' in data) || (data.nisNssNds is string && data.nisNssNds.size() <= 64))
+        && (!('alamat' in data) || (data.alamat is string && data.alamat.size() <= 300))
+        && (!('kodePos' in data) || (data.kodePos is string && data.kodePos.size() <= 16))
+        && (!('telepon' in data) || (data.telepon is string && data.telepon.size() <= 64))
+        && (!('kelurahan' in data) || (data.kelurahan is string && data.kelurahan.size() <= 120))
+        && (!('kecamatan' in data) || (data.kecamatan is string && data.kecamatan.size() <= 120))
+        && (!('kotaKabupaten' in data) || (data.kotaKabupaten is string && data.kotaKabupaten.size() <= 120))
+        && (!('provinsi' in data) || (data.provinsi is string && data.provinsi.size() <= 120))
+        && (!('website' in data) || (data.website is string && data.website.size() <= 200))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 150))
+        && (!('namaKepalaSekolah' in data) || (data.namaKepalaSekolah is string && data.namaKepalaSekolah.size() <= 150))
+        && (!('nipKepalaSekolah' in data) || (data.nipKepalaSekolah is string && data.nipKepalaSekolah.size() <= 64))
+        && (!('programKeahlian' in data) || (data.programKeahlian is string && data.programKeahlian.size() <= 150))
+        && (!('konsentrasiKeahlian' in data) || (data.konsentrasiKeahlian is string && data.konsentrasiKeahlian.size() <= 150))
+        && (!('logoDataUrl' in data) || data.logoDataUrl == null || (data.logoDataUrl is string && data.logoDataUrl.size() <= 1500000))
+        && (!('defaultTahunPelajaran' in data) || data.defaultTahunPelajaran == null || (data.defaultTahunPelajaran is string && data.defaultTahunPelajaran.size() <= 32))
+        && (!('defaultTempatTitiMangsa' in data) || data.defaultTempatTitiMangsa == null || (data.defaultTempatTitiMangsa is string && data.defaultTempatTitiMangsa.size() <= 100))
+        && (!('defaultTanggalTitiMangsa' in data) || data.defaultTanggalTitiMangsa == null || (data.defaultTanggalTitiMangsa is string && data.defaultTanggalTitiMangsa.size() <= 32));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'role', 'isActive'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'nip', 'role', 'assignedClassId', 'isActive'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 150
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && (!('nip' in data) || (data.nip is string && data.nip.size() <= 64))
+        && data.role in ['admin', 'wali_kelas']
+        && (!('assignedClassId' in data) || data.assignedClassId == null || (data.assignedClassId is string && data.assignedClassId.size() <= 128))
+        && data.isActive is bool;
+    }
+
+    function isValidClassDoc(data) {
+      return data.keys().hasAll(['id', 'name', 'gradeLevel', 'fase', 'academicYear', 'activeSemester'])
+        && data.keys().hasOnly([
+          'id', 'name', 'gradeLevel', 'fase', 'academicYear', 'activeSemester',
+          'waliKelasUid', 'waliKelasName', 'waliKelasNip', 'titiMangsaTempat', 'titiMangsaTanggal',
+          'programKeahlian', 'konsentrasiKeahlian'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.gradeLevel in [10, 11, 12]
+        && data.fase in ['E', 'F']
+        && data.academicYear is string && data.academicYear.size() <= 32
+        && data.activeSemester is int && data.activeSemester >= 1 && data.activeSemester <= 6
+        && (!('waliKelasUid' in data) || data.waliKelasUid == null || (data.waliKelasUid is string && data.waliKelasUid.size() <= 128))
+        && (!('waliKelasName' in data) || (data.waliKelasName is string && data.waliKelasName.size() <= 150))
+        && (!('waliKelasNip' in data) || (data.waliKelasNip is string && data.waliKelasNip.size() <= 64))
+        && (!('titiMangsaTempat' in data) || (data.titiMangsaTempat is string && data.titiMangsaTempat.size() <= 100))
+        && (!('titiMangsaTanggal' in data) || (data.titiMangsaTanggal is string && data.titiMangsaTanggal.size() <= 32))
+        && (!('programKeahlian' in data) || data.programKeahlian == null || (data.programKeahlian is string && data.programKeahlian.size() <= 150))
+        && (!('konsentrasiKeahlian' in data) || data.konsentrasiKeahlian == null || (data.konsentrasiKeahlian is string && data.konsentrasiKeahlian.size() <= 150));
+    }
+
+    function isValidStudentDoc(data) {
+      return data.keys().hasAll(['id', 'classId', 'noUrut', 'fullName', 'gender'])
+        && data.keys().hasOnly([
+          'id', 'classId', 'noUrut', 'fullName', 'nis', 'nisn', 'gender',
+          'tempatLahir', 'tanggalLahir', 'agama', 'statusDalamKeluarga', 'anakKe',
+          'alamatSiswa', 'teleponSiswa', 'sekolahAsal', 'diterimaDiKelas', 'diterimaPadaTanggal',
+          'namaAyah', 'namaIbu', 'alamatOrangTua', 'teleponOrangTua', 'pekerjaanAyah', 'pekerjaanIbu',
+          'namaWali', 'alamatWali', 'teleponWali', 'pekerjaanWali'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.classId)
+        && data.noUrut is int && data.noUrut >= 1 && data.noUrut <= 500
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 200
+        && data.gender in ['L', 'P']
+        && (!('nis' in data) || (data.nis is string && data.nis.size() <= 64))
+        && (!('nisn' in data) || (data.nisn is string && data.nisn.size() <= 64))
+        && (!('tempatLahir' in data) || (data.tempatLahir is string && data.tempatLahir.size() <= 120))
+        && (!('tanggalLahir' in data) || (data.tanggalLahir is string && data.tanggalLahir.size() <= 32))
+        && (!('agama' in data) || (data.agama is string && data.agama.size() <= 40))
+        && (!('statusDalamKeluarga' in data) || (data.statusDalamKeluarga is string && data.statusDalamKeluarga.size() <= 80))
+        && (!('anakKe' in data) || (data.anakKe is string && data.anakKe.size() <= 16))
+        && (!('alamatSiswa' in data) || (data.alamatSiswa is string && data.alamatSiswa.size() <= 300))
+        && (!('teleponSiswa' in data) || (data.teleponSiswa is string && data.teleponSiswa.size() <= 64))
+        && (!('sekolahAsal' in data) || (data.sekolahAsal is string && data.sekolahAsal.size() <= 150))
+        && (!('diterimaDiKelas' in data) || (data.diterimaDiKelas is string && data.diterimaDiKelas.size() <= 64))
+        && (!('diterimaPadaTanggal' in data) || (data.diterimaPadaTanggal is string && data.diterimaPadaTanggal.size() <= 32))
+        && (!('namaAyah' in data) || (data.namaAyah is string && data.namaAyah.size() <= 150))
+        && (!('namaIbu' in data) || (data.namaIbu is string && data.namaIbu.size() <= 150))
+        && (!('alamatOrangTua' in data) || (data.alamatOrangTua is string && data.alamatOrangTua.size() <= 300))
+        && (!('teleponOrangTua' in data) || (data.teleponOrangTua is string && data.teleponOrangTua.size() <= 64))
+        && (!('pekerjaanAyah' in data) || (data.pekerjaanAyah is string && data.pekerjaanAyah.size() <= 120))
+        && (!('pekerjaanIbu' in data) || (data.pekerjaanIbu is string && data.pekerjaanIbu.size() <= 120))
+        && (!('namaWali' in data) || (data.namaWali is string && data.namaWali.size() <= 150))
+        && (!('alamatWali' in data) || (data.alamatWali is string && data.alamatWali.size() <= 300))
+        && (!('teleponWali' in data) || (data.teleponWali is string && data.teleponWali.size() <= 64))
+        && (!('pekerjaanWali' in data) || (data.pekerjaanWali is string && data.pekerjaanWali.size() <= 120));
+    }
+
+    function isValidAcademicRecordDoc(data) {
+      return data.keys().hasAll(['id', 'classId', 'studentId', 'semester', 'grades', 'extracurriculars', 'attendance'])
+        && data.keys().hasOnly(['id', 'classId', 'studentId', 'semester', 'grades', 'extracurriculars', 'attendance', 'catatanWaliKelas'])
+        && isValidId(data.id)
+        && isValidId(data.classId)
+        && isValidId(data.studentId)
+        && data.semester is int && data.semester >= 1 && data.semester <= 5
+        && data.grades is map && data.grades.size() <= 30
+        && data.extracurriculars is list && data.extracurriculars.size() <= 3
+        && data.attendance is map
+        && (!('catatanWaliKelas' in data) || (data.catatanWaliKelas is string && data.catatanWaliKelas.size() <= 2000));
+    }
+
+    function isValidP5ProjectDoc(data) {
+      return data.keys().hasAll(['id', 'classId', 'semester', 'title1', 'desc1'])
+        && data.keys().hasOnly(['id', 'classId', 'semester', 'title1', 'theme1', 'desc1', 'dims1', 'title2', 'theme2', 'desc2', 'active2', 'dims2', 'scores1', 'scores2'])
+        && isValidId(data.id)
+        && isValidId(data.classId)
+        && data.semester is int && data.semester >= 1 && data.semester <= 5
+        && data.title1 is string && data.title1.size() <= 250
+        && (!('theme1' in data) || (data.theme1 is string && data.theme1.size() <= 120))
+        && data.desc1 is string && data.desc1.size() <= 2000
+        && (!('dims1' in data) || (
+          data.dims1 is list
+          && data.dims1.size() >= 1
+          && data.dims1.size() <= 6
+          && data.dims1.hasOnly(['beriman', 'berkebinekaan', 'gotong_royong', 'mandiri', 'bernalar_kritis', 'kreatif'])
+        ))
+        && (!('title2' in data) || (data.title2 is string && data.title2.size() <= 250))
+        && (!('theme2' in data) || (data.theme2 is string && data.theme2.size() <= 120))
+        && (!('desc2' in data) || (data.desc2 is string && data.desc2.size() <= 2000))
+        && (!('active2' in data) || data.active2 is bool)
+        && (!('dims2' in data) || (
+          data.dims2 is list
+          && data.dims2.size() >= 1
+          && data.dims2.size() <= 6
+          && data.dims2.hasOnly(['beriman', 'berkebinekaan', 'gotong_royong', 'mandiri', 'bernalar_kritis', 'kreatif'])
+        ))
+        && (!('scores1' in data) || (data.scores1 is map && data.scores1.size() <= 100))
+        && (!('scores2' in data) || (data.scores2 is map && data.scores2.size() <= 100));
+    }
+
+    function isValidPklRecordDoc(data) {
+      return data.keys().hasAll(['id', 'classId', 'studentId', 'objectives', 'attendance'])
+        && data.keys().hasOnly([
+          'id', 'classId', 'studentId', 'companyName', 'companyAddress',
+          'startDate', 'endDate', 'instructorName', 'supervisorName',
+          'attendance', 'generalNote', 'objectives'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.classId)
+        && isValidId(data.studentId)
+        && (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 200))
+        && (!('companyAddress' in data) || (data.companyAddress is string && data.companyAddress.size() <= 300))
+        && (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 32))
+        && (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 32))
+        && (!('instructorName' in data) || (data.instructorName is string && data.instructorName.size() <= 150))
+        && (!('supervisorName' in data) || (data.supervisorName is string && data.supervisorName.size() <= 150))
+        && data.attendance is map
+        && (!('generalNote' in data) || (data.generalNote is string && data.generalNote.size() <= 2000))
+        && data.objectives is list && data.objectives.size() == 4;
+    }
+
+    function isValidClassSubjectsDoc(data) {
+      return data.keys().hasAll(['id', 'classId', 'semester', 'subjects'])
+        && data.keys().hasOnly(['id', 'classId', 'semester', 'subjects'])
+        && isValidId(data.id)
+        && isValidId(data.classId)
+        && data.semester is int && data.semester >= 1 && data.semester <= 5
+        && data.subjects is list && data.subjects.size() >= 1 && data.subjects.size() <= 30;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // 1. settings/schoolProfile (Admin write, active authenticated read)
+    match /settings/{docId} {
+      allow get: if docId == 'schoolProfile' && (isActiveUser() || isAdmin());
+      allow list: if false;
+      allow create, update: if docId == 'schoolProfile' && isAdmin() && isValidSchoolProfile(incoming());
+      allow delete: if false;
+    }
+
+    // 2. users/{uid} (Admin manages all, user can read own profile)
+    match /users/{uid} {
+      allow get: if isValidId(uid) && ((isSignedIn() && request.auth.uid == uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid)
+        && isValidUserProfile(incoming())
+        && incoming().uid == uid
+        && (isAdmin() || (isSignedIn() && request.auth.uid == uid && isBootstrapAdminEmail() && incoming().role == 'admin'));
+      allow update: if isValidId(uid)
+        && isValidUserProfile(incoming())
+        && incoming().uid == uid
+        && isAdmin();
+      allow delete: if isValidId(uid) && isAdmin() && request.auth.uid != uid;
+    }
+
+    // 3. classes/{classId} (Admin full control, Wali Kelas can read own class & update titi mangsa / activeSemester)
+    match /classes/{classId} {
+      allow get: if isValidId(classId) && canAccessClass(classId);
+      allow list: if isAdmin() || (isActiveUser() && userDoc().role == 'wali_kelas' && resource.data.id == userDoc().assignedClassId);
+      allow create: if isValidId(classId) && isAdmin() && isValidClassDoc(incoming()) && incoming().id == classId;
+      allow update: if isValidId(classId)
+        && isValidClassDoc(incoming())
+        && incoming().id == existing().id
+        && (
+          isAdmin() ||
+          (isWaliKelasFor(classId) && incoming().diff(existing()).affectedKeys().hasOnly(['titiMangsaTempat', 'titiMangsaTanggal', 'activeSemester']))
+        );
+      allow delete: if isValidId(classId) && isAdmin();
+    }
+
+    // 4. students/{studentId}
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && canAccessClass(existing().classId);
+      allow list: if isAdmin() || (isActiveUser() && userDoc().role == 'wali_kelas' && resource.data.classId == userDoc().assignedClassId);
+      allow create: if isValidId(studentId) && isValidStudentDoc(incoming()) && incoming().id == studentId && canAccessClass(incoming().classId);
+      allow update: if isValidId(studentId)
+        && isValidStudentDoc(incoming())
+        && incoming().id == existing().id
+        && (isAdmin() || (isWaliKelasFor(existing().classId) && incoming().classId == existing().classId));
+      allow delete: if isValidId(studentId) && canAccessClass(existing().classId);
+    }
+
+    // 5. academicRecords/{recordId}
+    match /academicRecords/{recordId} {
+      allow get: if isValidId(recordId) && canAccessClass(existing().classId);
+      allow list: if isAdmin() || (isActiveUser() && userDoc().role == 'wali_kelas' && resource.data.classId == userDoc().assignedClassId);
+      allow create: if isValidId(recordId) && isValidAcademicRecordDoc(incoming()) && incoming().id == recordId && canAccessClass(incoming().classId);
+      allow update: if isValidId(recordId)
+        && isValidAcademicRecordDoc(incoming())
+        && incoming().id == existing().id
+        && (isAdmin() || (isWaliKelasFor(existing().classId) && incoming().classId == existing().classId && incoming().studentId == existing().studentId && incoming().semester == existing().semester));
+      allow delete: if isValidId(recordId) && canAccessClass(existing().classId);
+    }
+
+    // 6. p5Projects/{projectDocId}
+    match /p5Projects/{projectDocId} {
+      allow get: if isValidId(projectDocId) && canAccessClass(existing().classId);
+      allow list: if isAdmin() || (isActiveUser() && userDoc().role == 'wali_kelas' && resource.data.classId == userDoc().assignedClassId);
+      allow create: if isValidId(projectDocId) && isValidP5ProjectDoc(incoming()) && incoming().id == projectDocId && canAccessClass(incoming().classId);
+      allow update: if isValidId(projectDocId)
+        && isValidP5ProjectDoc(incoming())
+        && incoming().id == existing().id
+        && (isAdmin() || (isWaliKelasFor(existing().classId) && incoming().classId == existing().classId && incoming().semester == existing().semester));
+      allow delete: if isValidId(projectDocId) && canAccessClass(existing().classId);
+    }
+
+    // 7. pklRecords/{studentId}
+    match /pklRecords/{studentId} {
+      allow get: if isValidId(studentId) && canAccessClass(existing().classId);
+      allow list: if isAdmin() || (isActiveUser() && userDoc().role == 'wali_kelas' && resource.data.classId == userDoc().assignedClassId);
+      allow create: if isValidId(studentId) && isValidPklRecordDoc(incoming()) && incoming().id == studentId && canAccessClass(incoming().classId);
+      allow update: if isValidId(studentId)
+        && isValidPklRecordDoc(incoming())
+        && incoming().id == existing().id
+        && (isAdmin() || (isWaliKelasFor(existing().classId) && incoming().classId == existing().classId && incoming().studentId == existing().studentId));
+      allow delete: if isValidId(studentId) && canAccessClass(existing().classId);
+    }
+
+    // 8. classSubjects/{docId} (Admin full control, Wali Kelas manages own class)
+    match /classSubjects/{docId} {
+      allow get: if isValidId(docId) && canAccessClass(existing().classId);
+      allow list: if isAdmin() || (isActiveUser() && userDoc().role == 'wali_kelas' && resource.data.classId == userDoc().assignedClassId);
+      allow create: if isValidId(docId) && isValidClassSubjectsDoc(incoming()) && incoming().id == docId && canAccessClass(incoming().classId);
+      allow update: if isValidId(docId)
+        && isValidClassSubjectsDoc(incoming())
+        && incoming().id == existing().id
+        && (isAdmin() || (isWaliKelasFor(existing().classId) && incoming().classId == existing().classId && incoming().semester == existing().semester));
+      allow delete: if isValidId(docId) && canAccessClass(existing().classId);
+    }
+  }
+}

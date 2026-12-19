@@ -1,0 +1,6 @@
+{
+  "name": "E-Rapor SMKS AN-NAHDLIYAH",
+  "description": "Aplikasi web E-Rapor Kurikulum Merdeka untuk SMKS An-Nahdliyah jurusan Desain Komunikasi Visual (Semester I hingga VI) dengan pratinjau cetak A4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

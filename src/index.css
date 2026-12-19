@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif-print: "Times New Roman", "Source Serif 4", Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #f8fafc;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Official F4 (215 x 330 mm) Report Card Sheet Styling (Screen + Print) */
+.report-sheet {
+  font-family: var(--font-serif-print);
+  color: #000000;
+  background-color: #ffffff;
+  width: 215mm;
+  min-height: 330mm;
+  padding: 13mm 15mm;
+  box-sizing: border-box;
+  line-height: 1.38;
+  font-size: 10pt;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.2pt;
+}
+
+.report-table th,
+.report-table td {
+  border: 1px solid #000000;
+  padding: 4px 6px;
+  vertical-align: top;
+}
+
+.report-table th {
+  background-color: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+}
+
+@media screen {
+  .report-sheet {
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+    border: 1px solid #cbd5e1;
+  }
+}
+
+@media print {
+  @page {
+    size: 215mm 330mm;
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root,
+  #root > div,
+  main {
+    display: block !important;
+    visibility: visible !important;
+    background: #ffffff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    display: block !important;
+    visibility: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+  }
+
+  .print-zoom-wrapper,
+  .print-zoom-stage {
+    display: block !important;
+    visibility: visible !important;
+    zoom: 1 !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .report-sheet {
+    display: block !important;
+    visibility: visible !important;
+    width: 215mm !important;
+    min-height: 0 !important;
+    padding: 13mm 15mm !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .report-sheet:last-child,
+  .report-sheet:last-of-type {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  .report-sheet-cover {
+    min-height: 328mm !important;
+  }
+
+  .report-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
