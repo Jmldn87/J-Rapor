@@ -454,12 +454,12 @@ export function PrintReportView({
   if (!student) {
     return (
       <div className="space-y-4 sm:space-y-6">
-        <div className="border-b border-slate-200 pb-4 sm:pb-6">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+        <div className="border-b border-slate-200 pb-4 sm:pb-6 dark:border-slate-800">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
             Cetak & Pratinjau Rapor
           </h1>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600 sm:p-10">
+        <div className="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600 shadow-sm sm:p-10 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-400">
           Belum ada data peserta didik untuk dicetak.
         </div>
       </div>
@@ -525,12 +525,12 @@ export function PrintReportView({
     <div className="space-y-4 sm:space-y-6">
       {/* Control Header & Toolbar (hidden when printing) */}
       <div className="no-print space-y-4">
-        <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:pb-5 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800">
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
               Cetak & Pratinjau Rapor
             </h1>
-            <p className="mt-1 max-w-xl text-xs sm:text-sm text-slate-600">
+            <p className="mt-1 max-w-xl text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               Pratinjau dokumen resmi ukuran F4 (215 × 330 mm). Pilih siswa, semester, dan halaman yang ingin dicetak atau diunduh ke PDF.
             </p>
           </div>
@@ -540,7 +540,7 @@ export function PrintReportView({
               disabled={isPreparingPrint || pdfExportState.mode !== null || !hasAnyPageSelected}
               onClick={handlePrint}
               title="Cetak rapor atau simpan ke PDF melalui dialog cetak"
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 sm:px-3.5 sm:py-2"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 sm:px-3.5 sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               {isPreparingPrint ? (
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -553,7 +553,7 @@ export function PrintReportView({
               type="button"
               disabled={isPreparingPrint || pdfExportState.mode !== null || !hasAnyPageSelected}
               onClick={() => handleExportPdf('single')}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 sm:px-3.5 sm:py-2"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 sm:px-3.5 sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               {pdfExportState.mode === 'single' ? (
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -572,7 +572,7 @@ export function PrintReportView({
               }
               onClick={() => handleExportPdf('all')}
               title="Gabungkan rapor seluruh siswa di kelas aktif menjadi satu file PDF F4 siap cetak"
-              className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 sm:col-span-1 sm:py-2"
+              className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 sm:col-span-1 sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               {pdfExportState.mode === 'all' ? (
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -586,14 +586,17 @@ export function PrintReportView({
           </div>
         </div>
 
-        <div className="space-y-3.5 rounded-lg border border-slate-200 bg-white p-3.5 sm:space-y-4 sm:p-4">
+        <div className="space-y-3.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:space-y-4 sm:p-4 dark:border-slate-700/80 dark:bg-slate-900">
           <div className="flex flex-col gap-3.5 md:flex-row md:items-end md:gap-4">
             <div className="w-full min-w-0 flex-1 md:max-w-md">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="print-student" className="block text-xs font-medium text-slate-600">
+                <label
+                  htmlFor="print-student"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-300"
+                >
                   Peserta Didik
                 </label>
-                <span className="text-[11px] font-medium text-emerald-700 tabular-nums whitespace-nowrap">
+                <span className="text-[11px] font-medium text-emerald-700 tabular-nums whitespace-nowrap dark:text-emerald-400">
                   ✓ {readyCount}/{sortedStudents.length} siap cetak
                 </span>
               </div>
@@ -602,7 +605,7 @@ export function PrintReportView({
                   id="print-student"
                   value={student.id}
                   onChange={(e) => setStudentId(e.target.value)}
-                  className="block w-full min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium uppercase text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-2"
+                  className="block w-full min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium uppercase text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                 >
                   {sortedStudents.map((s) => {
                     const isReady = (studentReadinessMap.get(s.id)?.length ?? 0) === 0;
@@ -618,7 +621,7 @@ export function PrintReportView({
                   type="button"
                   disabled={studentIdx <= 0}
                   onClick={() => studentIdx > 0 && setStudentId(sortedStudents[studentIdx - 1].id)}
-                  className="shrink-0 rounded-md border border-slate-300 bg-white p-2.5 text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:p-2"
+                  className="shrink-0 rounded-md border border-slate-300 bg-white p-2.5 text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:p-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   aria-label="Siswa sebelumnya"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -630,7 +633,7 @@ export function PrintReportView({
                     studentIdx < sortedStudents.length - 1 &&
                     setStudentId(sortedStudents[studentIdx + 1].id)
                   }
-                  className="shrink-0 rounded-md border border-slate-300 bg-white p-2.5 text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:p-2"
+                  className="shrink-0 rounded-md border border-slate-300 bg-white p-2.5 text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:p-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   aria-label="Siswa berikutnya"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -639,8 +642,10 @@ export function PrintReportView({
             </div>
 
             <div className="min-w-0">
-              <span className="block text-xs font-medium text-slate-600">Semester</span>
-              <div className="mt-1 inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+              <span className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+                Semester
+              </span>
+              <div className="mt-1 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
                 {visibleSemesters.map((sem) => (
                   <button
                     key={sem}
@@ -648,8 +653,8 @@ export function PrintReportView({
                     onClick={() => setSemester(sem)}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       semester === sem
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     Sem {toRoman(sem)}
@@ -660,17 +665,19 @@ export function PrintReportView({
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-slate-100 pt-3 text-xs text-slate-700">
+          <div className="flex flex-col gap-3 border-t border-slate-200 pt-3 text-xs text-slate-700 dark:border-slate-800 dark:text-slate-300">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
-                <span className="font-medium text-slate-500">Halaman dicetak:</span>
+                <span className="font-medium text-slate-500 dark:text-slate-400">
+                  Halaman dicetak:
+                </span>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
                   <label className="inline-flex cursor-pointer items-center gap-2 py-0.5 sm:gap-1.5 sm:py-0">
                     <input
                       type="checkbox"
                       checked={includeCover}
                       onChange={(e) => setIncludeCover(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-slate-900 sm:h-3.5 sm:w-3.5"
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 sm:h-3.5 sm:w-3.5 dark:border-slate-600 dark:bg-slate-800"
                     />
                     Cover
                   </label>
@@ -679,7 +686,7 @@ export function PrintReportView({
                       type="checkbox"
                       checked={includeSchoolIdentity}
                       onChange={(e) => setIncludeSchoolIdentity(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-slate-900 sm:h-3.5 sm:w-3.5"
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 sm:h-3.5 sm:w-3.5 dark:border-slate-600 dark:bg-slate-800"
                     />
                     Identitas Sekolah
                   </label>
@@ -688,7 +695,7 @@ export function PrintReportView({
                       type="checkbox"
                       checked={includeStudentBio}
                       onChange={(e) => setIncludeStudentBio(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-slate-900 sm:h-3.5 sm:w-3.5"
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 sm:h-3.5 sm:w-3.5 dark:border-slate-600 dark:bg-slate-800"
                     />
                     Keterangan Diri Siswa
                   </label>
@@ -697,7 +704,7 @@ export function PrintReportView({
                       type="checkbox"
                       checked={includeMainReport}
                       onChange={(e) => setIncludeMainReport(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-slate-900 sm:h-3.5 sm:w-3.5"
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 sm:h-3.5 sm:w-3.5 dark:border-slate-600 dark:bg-slate-800"
                     />
                     {isPkl ? 'Rapor PKL' : 'Laporan Hasil Belajar'}
                   </label>
@@ -707,7 +714,7 @@ export function PrintReportView({
                         type="checkbox"
                         checked={includeP5}
                         onChange={(e) => setIncludeP5(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-slate-900 sm:h-3.5 sm:w-3.5"
+                        className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 sm:h-3.5 sm:w-3.5 dark:border-slate-600 dark:bg-slate-800"
                       />
                       Rapor P5
                     </label>
@@ -721,8 +728,8 @@ export function PrintReportView({
                   onClick={applyPresetComplete}
                   className={`rounded-md border px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:py-1 ${
                     isPresetComplete
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-emerald-600 dark:bg-emerald-600'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
                   Lengkap
@@ -732,8 +739,8 @@ export function PrintReportView({
                   onClick={applyPresetSemesterOnly}
                   className={`rounded-md border px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:py-1 ${
                     isPresetSemesterOnly
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-emerald-600 dark:bg-emerald-600'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
                   Semester Saja
@@ -741,17 +748,19 @@ export function PrintReportView({
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-slate-100 pt-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-t border-slate-200 pt-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-800">
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                <span className="font-medium text-slate-500">Warna Logo Sampul:</span>
-                <div className="grid w-full grid-cols-2 items-center gap-1 rounded-md bg-slate-100 p-0.5 sm:inline-flex sm:w-auto">
+                <span className="font-medium text-slate-500 dark:text-slate-400">
+                  Warna Logo Sampul:
+                </span>
+                <div className="grid w-full grid-cols-2 items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-0.5 sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-800">
                   <button
                     type="button"
                     onClick={() => setLogoColorMode('monochrome')}
                     className={`rounded px-2.5 py-1.5 text-center text-[11px] font-medium transition-colors whitespace-nowrap sm:py-1 ${
                       logoColorMode === 'monochrome'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     Hitam-Putih
@@ -761,8 +770,8 @@ export function PrintReportView({
                     onClick={() => setLogoColorMode('color')}
                     className={`rounded px-2.5 py-1.5 text-center text-[11px] font-medium transition-colors whitespace-nowrap sm:py-1 ${
                       logoColorMode === 'color'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     Berwarna
@@ -771,18 +780,18 @@ export function PrintReportView({
               </div>
 
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                <span className="inline-flex items-center gap-1 font-medium text-slate-500">
+                <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400">
                   <ZoomIn className="h-3.5 w-3.5" />
                   Zoom Pratinjau:
                 </span>
-                <div className="grid w-full grid-cols-4 items-center gap-1 rounded-md bg-slate-100 p-0.5 sm:inline-flex sm:w-auto">
+                <div className="grid w-full grid-cols-4 items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-0.5 sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-800">
                   <button
                     type="button"
                     onClick={() => setPreviewZoom('auto')}
                     className={`rounded px-2 py-1.5 text-center text-[11px] font-medium transition-colors whitespace-nowrap sm:px-2.5 sm:py-1 ${
                       previewZoom === 'auto'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     <span className="sm:hidden">Pas</span>
@@ -795,8 +804,8 @@ export function PrintReportView({
                       onClick={() => setPreviewZoom(z)}
                       className={`rounded px-2 py-1.5 text-center text-[11px] font-medium tabular-nums transition-colors sm:px-2.5 sm:py-1 ${
                         previewZoom === z
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                       }`}
                     >
                       {Math.round(z * 100)}%
@@ -809,25 +818,25 @@ export function PrintReportView({
         </div>
 
         {missingItems.length > 0 && (
-          <div className="no-print flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-900 sm:gap-3 sm:px-4">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div className="no-print flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-900 shadow-xs sm:gap-3 sm:px-4 dark:border-amber-700/50 dark:bg-amber-950/60 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <div className="min-w-0 flex-1">
               <p className="break-words font-semibold leading-snug">
                 Data rapor untuk <span className="uppercase">{student.namaLengkap}</span> (Semester {toRoman(semester)}) belum lengkap:
               </p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-amber-800">
+              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-amber-800 dark:text-amber-300">
                 {missingItems.map((item) => (
                   <li key={item.key}>
                     {onNavigateToMissing ? (
                       <button
                         type="button"
                         onClick={() => onNavigateToMissing(item.target, student.id, semester)}
-                        className="group inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-left transition-colors hover:text-amber-950"
+                        className="group inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-left transition-colors hover:text-amber-950 dark:hover:text-amber-100"
                       >
-                        <span className="underline decoration-amber-400 underline-offset-2 group-hover:decoration-amber-800">
+                        <span className="underline decoration-amber-400 underline-offset-2 group-hover:decoration-amber-800 dark:decoration-amber-500/70 dark:group-hover:decoration-amber-200">
                           {item.label}
                         </span>
-                        <span className="inline-flex items-center gap-0.5 font-semibold text-amber-900">
+                        <span className="inline-flex items-center gap-0.5 font-semibold text-amber-900 dark:text-amber-200">
                           ({item.linkLabel}
                           <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />)
                         </span>
@@ -846,11 +855,11 @@ export function PrintReportView({
       {/* F4 Preview / Print Stage (Internally scrollable container) */}
       <div
         ref={previewScrollRef}
-        className="print-container h-[65vh] min-h-[380px] w-full overflow-auto rounded-lg border border-slate-300 bg-slate-100 p-2.5 sm:h-[calc(100vh-280px)] sm:min-h-[500px] sm:p-6"
+        className="print-container h-[65vh] min-h-[380px] w-full overflow-auto rounded-xl border border-slate-300 bg-slate-200/80 p-2.5 shadow-inner sm:h-[calc(100vh-280px)] sm:min-h-[500px] sm:p-6 dark:border-slate-700/80 dark:bg-slate-950"
       >
         <div className="mx-auto w-fit">
           {!hasAnyPageSelected ? (
-            <div className="no-print rounded-lg border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-600">
+            <div className="no-print rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-600 shadow-sm dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-400">
               Centang minimal satu halaman di atas untuk menampilkan pratinjau rapor.
             </div>
           ) : (

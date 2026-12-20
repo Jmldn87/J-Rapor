@@ -51,7 +51,7 @@ interface ClassesUsersViewProps {
 }
 
 const inputClass =
-  'mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900';
+  'mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500';
 
 function createSafeClassId(name: string): string {
   const slug = name
@@ -442,26 +442,28 @@ export function ClassesUsersView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:pb-6 lg:flex-row lg:items-end dark:border-slate-800">
         <div>
-          <p className="text-xs font-medium text-slate-500">Panel Admin Kurikulum</p>
-          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Panel Admin Operator
+          </p>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
             Manajemen Kelas & Akun
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             Kelola rombongan belajar (X, XI, XII), tahun pelajaran, serta akun login dan penugasan Wali Kelas.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg bg-slate-200/70 p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-200/75 p-1 dark:border-slate-700/80 dark:bg-slate-800/90">
             <button
               type="button"
               onClick={() => setTab('classes')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 whitespace-nowrap shrink-0 ${
                 tab === 'classes'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               Daftar Kelas ({classes.length})
@@ -471,8 +473,8 @@ export function ClassesUsersView({
               onClick={() => setTab('users')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 whitespace-nowrap shrink-0 ${
                 tab === 'users'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               Akun Pengguna ({users.length})
@@ -483,7 +485,7 @@ export function ClassesUsersView({
             <button
               type="button"
               onClick={openNewClassModal}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <Plus className="h-3.5 w-3.5" />
               Tambah Kelas
@@ -492,7 +494,7 @@ export function ClassesUsersView({
             <button
               type="button"
               onClick={openNewUserModal}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <UserPlus className="h-3.5 w-3.5" />
               Tambah Akun
@@ -505,7 +507,7 @@ export function ClassesUsersView({
       {tab === 'classes' && (
         <>
           {/* Mobile Class Cards */}
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white md:hidden">
+          <div className="space-y-3 md:hidden">
             {classes.map((cls) => {
               const isSelected = cls.id === activeClassId;
               const studentCount = classStudentCounts?.[cls.id] ?? 0;
@@ -516,47 +518,58 @@ export function ClassesUsersView({
               return (
                 <div
                   key={cls.id}
-                  className={`p-4 space-y-2.5 ${isSelected ? 'bg-slate-50/90' : ''}`}
+                  className={`space-y-2.5 rounded-xl border p-4 shadow-sm ${
+                    isSelected
+                      ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-600/70 dark:bg-emerald-950/25'
+                      : 'border-slate-200/90 bg-white dark:border-slate-700/80 dark:bg-slate-900'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Building className="h-4 w-4 text-slate-400 shrink-0" />
-                        <span className="truncate font-semibold text-slate-900">{cls.name}</span>
+                        <Building className="h-4 w-4 shrink-0 text-slate-400" />
+                        <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                          {cls.name}
+                        </span>
                         {isSelected && (
-                          <span className="text-[11px] font-medium text-emerald-700 shrink-0">
+                          <span className="shrink-0 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                             · Aktif
                           </span>
                         )}
                       </div>
                       {majorLabel && (
-                        <p className="mt-0.5 pl-6 text-[11px] text-slate-500">{majorLabel}</p>
+                        <p className="mt-0.5 pl-6 text-[11px] text-slate-500 dark:text-slate-400">
+                          {majorLabel}
+                        </p>
                       )}
                     </div>
-                    <span className="text-xs font-medium text-slate-700 shrink-0">
+                    <span className="shrink-0 text-xs font-medium text-slate-700 dark:text-slate-300">
                       Sem {toRoman(cls.activeSemester)}
                       {cls.activeSemester === 6 ? ' (PKL)' : ''}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 tabular-nums">
+                  <p className="text-xs text-slate-600 tabular-nums dark:text-slate-400">
                     Kelas {cls.gradeLevel} · Fase {cls.fase} · TP {cls.academicYear} · {studentCount} siswa
                   </p>
-                  <div className="text-xs text-slate-700">
+                  <div className="text-xs text-slate-700 dark:text-slate-300">
                     <span>
-                      Wali Kelas: <span className="font-medium">{cls.waliKelasName || 'Belum ditetapkan'}</span>
+                      Wali Kelas:{' '}
+                      <span className="font-medium text-slate-900 dark:text-slate-100">
+                        {cls.waliKelasName || 'Belum ditetapkan'}
+                      </span>
                     </span>
                     {validNip && (
-                      <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      <p className="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                         NIP/NIY: {cls.waliKelasNip.trim()}
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5">
+                  <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                     {!isSelected && (
                       <button
                         type="button"
                         onClick={() => onSelectClass(cls.id)}
-                        className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-900 hover:text-white"
+                        className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-emerald-600 dark:hover:border-emerald-600 dark:hover:text-white"
                       >
                         Pilih Kelas
                       </button>
@@ -566,7 +579,7 @@ export function ClassesUsersView({
                       onClick={() => openEditClassModal(cls)}
                       title="Edit Kelas"
                       aria-label={`Edit ${cls.name}`}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       Edit
@@ -577,7 +590,7 @@ export function ClassesUsersView({
                       disabled={classes.length <= 1}
                       title="Hapus Kelas"
                       aria-label={`Hapus ${cls.name}`}
-                      className="rounded-md border border-slate-200 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="rounded-md border border-slate-300 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -587,10 +600,10 @@ export function ClassesUsersView({
             })}
           </div>
 
-          <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block dark:border-slate-700/80 dark:bg-slate-900">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600">
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
                   <th className="px-4 py-3">Nama Kelas</th>
                   <th className="px-4 py-3">Tingkat &amp; Fase</th>
                   <th className="px-4 py-3 text-center">Siswa</th>
@@ -600,7 +613,7 @@ export function ClassesUsersView({
                   <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {classes.map((cls) => {
                   const isSelected = cls.id === activeClassId;
                   const studentCount = classStudentCounts?.[cls.id] ?? 0;
@@ -613,42 +626,44 @@ export function ClassesUsersView({
                   return (
                     <tr
                       key={cls.id}
-                      className={`transition-colors hover:bg-slate-50 ${
-                        isSelected ? 'bg-slate-50/90' : ''
+                      className={`transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
+                        isSelected ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''
                       }`}
                     >
                       <td className="px-4 py-3.5">
                         <div className="flex items-start gap-2">
-                          <Building className="mt-0.5 h-4 w-4 text-slate-400 shrink-0" />
+                          <Building className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                           <div className="min-w-0">
-                            <p className="font-semibold text-slate-900">{cls.name}</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">
+                              {cls.name}
+                            </p>
                             {majorLabel && (
-                              <p className="mt-0.5 text-[11px] font-normal text-slate-500">
+                              <p className="mt-0.5 text-[11px] font-normal text-slate-500 dark:text-slate-400">
                                 {majorLabel}
                               </p>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-slate-700 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-xs text-slate-700 tabular-nums whitespace-nowrap dark:text-slate-300">
                         Kelas {cls.gradeLevel} · Fase {cls.fase}
                       </td>
-                      <td className="px-4 py-3.5 text-center font-mono text-xs font-medium text-slate-800 tabular-nums">
+                      <td className="px-4 py-3.5 text-center font-mono text-xs font-medium text-slate-800 tabular-nums dark:text-slate-200">
                         {studentCount}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3.5 font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap dark:text-slate-300">
                         {cls.academicYear}
                       </td>
-                      <td className="px-4 py-3.5 text-xs font-medium text-slate-800 whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-xs font-medium text-slate-800 whitespace-nowrap dark:text-slate-200">
                         Semester {toRoman(cls.activeSemester)}
                         {cls.activeSemester === 6 ? ' (PKL)' : ''}
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="text-xs font-medium text-slate-900">
+                        <p className="text-xs font-medium text-slate-900 dark:text-slate-100">
                           {cls.waliKelasName || 'Belum ditetapkan'}
                         </p>
                         {validNip && (
-                          <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                          <p className="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                             NIP/NIY: {cls.waliKelasNip.trim()}
                           </p>
                         )}
@@ -656,14 +671,14 @@ export function ClassesUsersView({
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2">
                           {isSelected ? (
-                            <span className="inline-flex min-w-[60px] items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                            <span className="inline-flex min-w-[60px] items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-700/50 dark:bg-emerald-950/60 dark:text-emerald-300">
                               Aktif
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => onSelectClass(cls.id)}
-                              className="inline-flex min-w-[60px] items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+                              className="inline-flex min-w-[60px] items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-600 dark:hover:bg-emerald-600 dark:hover:text-white"
                             >
                               Pilih
                             </button>
@@ -673,7 +688,7 @@ export function ClassesUsersView({
                             onClick={() => openEditClassModal(cls)}
                             title="Edit Kelas"
                             aria-label={`Edit ${cls.name}`}
-                            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -683,7 +698,7 @@ export function ClassesUsersView({
                             disabled={classes.length <= 1}
                             title="Hapus Kelas"
                             aria-label={`Hapus ${cls.name}`}
-                            className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -705,9 +720,12 @@ export function ClassesUsersView({
           {!loadingUsers && classesWithoutWali.length > 0 && (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900"
+              className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 shadow-xs dark:border-amber-700/50 dark:bg-amber-950/60 dark:text-amber-200"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
               <p>
                 <span className="font-semibold">Perhatian:</span> Kelas{' '}
                 <span className="font-semibold">
@@ -719,7 +737,7 @@ export function ClassesUsersView({
           )}
 
           {/* Filter & Pencarian Akun */}
-          <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4 dark:border-slate-700/80 dark:bg-slate-900">
             <div className="relative w-full sm:max-w-xs">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
@@ -731,11 +749,11 @@ export function ClassesUsersView({
                 onChange={(e) => setUserQuery(e.target.value)}
                 placeholder="Cari nama atau email..."
                 aria-label="Cari akun pengguna"
-                className="w-full rounded-md border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full rounded-md border border-slate-300 bg-slate-50/70 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:bg-slate-800 dark:focus:ring-emerald-500"
               />
             </div>
 
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 self-start sm:self-auto">
+            <div className="inline-flex flex-wrap items-center gap-1 self-start rounded-lg border border-slate-200 bg-slate-100 p-1 sm:self-auto dark:border-slate-700 dark:bg-slate-800">
               {(
                 [
                   { id: 'all', label: 'Semua' },
@@ -749,8 +767,8 @@ export function ClassesUsersView({
                   onClick={() => setUserRoleFilter(opt.id)}
                   className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     userRoleFilter === opt.id
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -759,252 +777,264 @@ export function ClassesUsersView({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white">
-            {loadingUsers ? (
-              <div className="flex items-center justify-center gap-2 p-10 text-xs text-slate-500">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Memuat daftar pengguna...
+          {loadingUsers ? (
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-10 text-xs text-slate-500 shadow-sm dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-400">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Memuat daftar pengguna...
+            </div>
+          ) : filteredUsers.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500 shadow-sm dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-400">
+              {users.length === 0
+                ? 'Belum ada akun pengguna terdaftar.'
+                : 'Tidak ada akun pengguna yang sesuai dengan pencarian atau filter peran.'}
+            </div>
+          ) : (
+            <>
+              {/* Mobile User Cards */}
+              <div className="space-y-3 md:hidden">
+                {filteredUsers.map((u) => {
+                  const assignedCls = u.assignedClassId ? classMap.get(u.assignedClassId) : null;
+                  const isSelf = u.uid === currentUser.uid;
+                  const validNip = u.nip && u.nip.trim() !== '' && u.nip.trim() !== '-';
+                  const toggleTitle = isSelf
+                    ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
+                    : u.isActive
+                    ? 'Nonaktifkan Akun'
+                    : 'Aktifkan Akun';
+                  const deleteTitle = isSelf
+                    ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
+                    : 'Hapus Akun';
+                  return (
+                    <div
+                      key={u.uid}
+                      className="space-y-2 rounded-xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-slate-700/80 dark:bg-slate-900"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                            {u.name}
+                            {isSelf && (
+                              <span className="ml-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                                (Anda)
+                              </span>
+                            )}
+                          </p>
+                          {validNip && (
+                            <p className="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+                              NIP/NIY: {u.nip.trim()}
+                            </p>
+                          )}
+                          <p className="truncate font-mono text-xs text-slate-600 dark:text-slate-300">
+                            {u.email}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                            u.isActive
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-700/50 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/60 dark:text-rose-300'
+                          }`}
+                        >
+                          {u.isActive ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                        {u.role === 'admin'
+                          ? 'Admin Operator · Semua Kelas'
+                          : `Wali Kelas · ${
+                              assignedCls
+                                ? `${assignedCls.name} (Kelas ${assignedCls.gradeLevel})`
+                                : 'Belum ditugaskan'
+                            }`}
+                      </p>
+                      <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => openEditUserModal(u)}
+                          title="Edit Akun"
+                          aria-label={`Edit ${u.name}`}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                        <span title={toggleTitle} className="inline-flex">
+                          <button
+                            type="button"
+                            disabled={isSelf}
+                            onClick={() => handleToggleActive(u)}
+                            title={toggleTitle}
+                            aria-label={toggleTitle}
+                            className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            {u.isActive ? (
+                              <UserX className="h-4 w-4" />
+                            ) : (
+                              <UserCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                            )}
+                          </button>
+                        </span>
+                        <span title={deleteTitle} className="inline-flex">
+                          <button
+                            type="button"
+                            disabled={isSelf}
+                            onClick={() => setDeleteUserTarget(u)}
+                            title={deleteTitle}
+                            aria-label={deleteTitle}
+                            className="rounded-md border border-slate-300 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ) : filteredUsers.length === 0 ? (
-              <div className="p-10 text-center text-xs text-slate-500">
-                {users.length === 0
-                  ? 'Belum ada akun pengguna terdaftar.'
-                  : 'Tidak ada akun pengguna yang sesuai dengan pencarian atau filter peran.'}
-              </div>
-            ) : (
-              <>
-                {/* Mobile User Cards */}
-                <div className="divide-y divide-slate-200 md:hidden">
-                  {filteredUsers.map((u) => {
-                    const assignedCls = u.assignedClassId ? classMap.get(u.assignedClassId) : null;
-                    const isSelf = u.uid === currentUser.uid;
-                    const validNip = u.nip && u.nip.trim() !== '' && u.nip.trim() !== '-';
-                    const toggleTitle = isSelf
-                      ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
-                      : u.isActive
-                      ? 'Nonaktifkan Akun'
-                      : 'Aktifkan Akun';
-                    const deleteTitle = isSelf
-                      ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
-                      : 'Hapus Akun';
-                    return (
-                      <div key={u.uid} className="p-4 space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="truncate font-semibold text-slate-900">
+
+              <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block dark:border-slate-700/80 dark:bg-slate-900">
+                <table className="w-full min-w-[760px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+                      <th className="px-4 py-3">Nama &amp; NIP/NIY</th>
+                      <th className="px-4 py-3">Email Login</th>
+                      <th className="px-4 py-3">Peran</th>
+                      <th className="px-4 py-3">Kelas Ditugaskan</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {filteredUsers.map((u) => {
+                      const assignedCls = u.assignedClassId
+                        ? classMap.get(u.assignedClassId)
+                        : null;
+                      const isSelf = u.uid === currentUser.uid;
+                      const validNip = u.nip && u.nip.trim() !== '' && u.nip.trim() !== '-';
+                      const toggleTitle = isSelf
+                        ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
+                        : u.isActive
+                        ? 'Nonaktifkan Akun'
+                        : 'Aktifkan Akun';
+                      const deleteTitle = isSelf
+                        ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
+                        : 'Hapus Akun';
+                      return (
+                        <tr
+                          key={u.uid}
+                          className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                        >
+                          <td className="px-4 py-3.5">
+                            <p className="font-medium text-slate-900 dark:text-slate-100">
                               {u.name}
                               {isSelf && (
-                                <span className="ml-1.5 text-[11px] font-medium text-emerald-700">
+                                <span className="ml-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                                   (Anda)
                                 </span>
                               )}
                             </p>
                             {validNip && (
-                              <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                              <p className="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                                 NIP/NIY: {u.nip.trim()}
                               </p>
                             )}
-                            <p className="truncate font-mono text-xs text-slate-600">{u.email}</p>
-                          </div>
-                          <span
-                            className={`text-xs font-medium shrink-0 ${
-                              u.isActive ? 'text-emerald-700' : 'text-rose-700'
-                            }`}
-                          >
-                            {u.isActive ? 'Aktif' : 'Nonaktif'}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-600">
-                          {u.role === 'admin'
-                            ? 'Admin Kurikulum · Semua Kelas'
-                            : `Wali Kelas · ${
-                                assignedCls
-                                  ? `${assignedCls.name} (Kelas ${assignedCls.gradeLevel})`
-                                  : 'Belum ditugaskan'
-                              }`}
-                        </p>
-                        <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditUserModal(u)}
-                            title="Edit Akun"
-                            aria-label={`Edit ${u.name}`}
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            Edit
-                          </button>
-                          <span title={toggleTitle} className="inline-flex">
-                            <button
-                              type="button"
-                              disabled={isSelf}
-                              onClick={() => handleToggleActive(u)}
-                              title={toggleTitle}
-                              aria-label={toggleTitle}
-                              className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                              {u.isActive ? (
-                                <UserX className="h-4 w-4" />
-                              ) : (
-                                <UserCheck className="h-4 w-4 text-emerald-700" />
-                              )}
-                            </button>
-                          </span>
-                          <span title={deleteTitle} className="inline-flex">
-                            <button
-                              type="button"
-                              disabled={isSelf}
-                              onClick={() => setDeleteUserTarget(u)}
-                              title={deleteTitle}
-                              aria-label={deleteTitle}
-                              className="rounded-md border border-slate-200 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="hidden overflow-x-auto md:block">
-                  <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600">
-                        <th className="px-4 py-3">Nama &amp; NIP/NIY</th>
-                        <th className="px-4 py-3">Email Login</th>
-                        <th className="px-4 py-3">Peran</th>
-                        <th className="px-4 py-3">Kelas Ditugaskan</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3 text-center">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200">
-                      {filteredUsers.map((u) => {
-                        const assignedCls = u.assignedClassId
-                          ? classMap.get(u.assignedClassId)
-                          : null;
-                        const isSelf = u.uid === currentUser.uid;
-                        const validNip = u.nip && u.nip.trim() !== '' && u.nip.trim() !== '-';
-                        const toggleTitle = isSelf
-                          ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
-                          : u.isActive
-                          ? 'Nonaktifkan Akun'
-                          : 'Aktifkan Akun';
-                        const deleteTitle = isSelf
-                          ? 'Tidak dapat menonaktifkan/menghapus akun sendiri'
-                          : 'Hapus Akun';
-                        return (
-                          <tr key={u.uid} className="transition-colors hover:bg-slate-50">
-                            <td className="px-4 py-3.5">
-                              <p className="font-medium text-slate-900">
-                                {u.name}
-                                {isSelf && (
-                                  <span className="ml-2 text-[11px] font-medium text-emerald-700">
-                                    (Anda)
-                                  </span>
-                                )}
-                              </p>
-                              {validNip && (
-                                <p className="font-mono text-[11px] text-slate-500 tabular-nums">
-                                  NIP/NIY: {u.nip.trim()}
-                                </p>
-                              )}
-                            </td>
-                            <td className="px-4 py-3.5 font-mono text-xs text-slate-700">
-                              {u.email}
-                            </td>
-                            <td className="px-4 py-3.5 text-xs font-medium">
-                              {u.role === 'admin' ? (
-                                <span className="text-slate-900">Admin Kurikulum</span>
-                              ) : (
-                                <span className="text-slate-700">Wali Kelas</span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3.5 text-xs text-slate-700">
-                              {u.role === 'admin'
-                                ? 'Semua Kelas'
-                                : assignedCls
-                                ? `${assignedCls.name} (Kelas ${assignedCls.gradeLevel})`
-                                : 'Belum ditugaskan'}
-                            </td>
-                            <td className="px-4 py-3.5 text-xs font-medium">
-                              {u.isActive ? (
-                                <span className="text-emerald-700">Aktif</span>
-                              ) : (
-                                <span className="text-rose-700">Nonaktif</span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3.5">
-                              <div className="flex items-center justify-center gap-1">
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300">
+                            {u.email}
+                          </td>
+                          <td className="px-4 py-3.5 text-xs font-medium">
+                            {u.role === 'admin' ? (
+                              <span className="text-slate-900 dark:text-slate-100">
+                                Admin Operator
+                              </span>
+                            ) : (
+                              <span className="text-slate-700 dark:text-slate-300">
+                                Wali Kelas
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 text-xs text-slate-700 dark:text-slate-300">
+                            {u.role === 'admin'
+                              ? 'Semua Kelas'
+                              : assignedCls
+                              ? `${assignedCls.name} (Kelas ${assignedCls.gradeLevel})`
+                              : 'Belum ditugaskan'}
+                          </td>
+                          <td className="px-4 py-3.5 text-xs font-medium">
+                            {u.isActive ? (
+                              <span className="text-emerald-700 dark:text-emerald-400">Aktif</span>
+                            ) : (
+                              <span className="text-rose-700 dark:text-rose-400">Nonaktif</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => openEditUserModal(u)}
+                                title="Edit Akun"
+                                aria-label={`Edit ${u.name}`}
+                                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                              <span title={toggleTitle} className="inline-flex">
                                 <button
                                   type="button"
-                                  onClick={() => openEditUserModal(u)}
-                                  title="Edit Akun"
-                                  aria-label={`Edit ${u.name}`}
-                                  className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                                  disabled={isSelf}
+                                  onClick={() => handleToggleActive(u)}
+                                  title={toggleTitle}
+                                  aria-label={toggleTitle}
+                                  className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                                 >
-                                  <Pencil className="h-4 w-4" />
+                                  {u.isActive ? (
+                                    <UserX className="h-4 w-4" />
+                                  ) : (
+                                    <UserCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                                  )}
                                 </button>
-                                <span title={toggleTitle} className="inline-flex">
-                                  <button
-                                    type="button"
-                                    disabled={isSelf}
-                                    onClick={() => handleToggleActive(u)}
-                                    title={toggleTitle}
-                                    aria-label={toggleTitle}
-                                    className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
-                                  >
-                                    {u.isActive ? (
-                                      <UserX className="h-4 w-4" />
-                                    ) : (
-                                      <UserCheck className="h-4 w-4 text-emerald-700" />
-                                    )}
-                                  </button>
-                                </span>
-                                <span title={deleteTitle} className="inline-flex">
-                                  <button
-                                    type="button"
-                                    disabled={isSelf}
-                                    onClick={() => setDeleteUserTarget(u)}
-                                    title={deleteTitle}
-                                    aria-label={deleteTitle}
-                                    className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </button>
-                                </span>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
-          </div>
+                              </span>
+                              <span title={deleteTitle} className="inline-flex">
+                                <button
+                                  type="button"
+                                  disabled={isSelf}
+                                  onClick={() => setDeleteUserTarget(u)}
+                                  title={deleteTitle}
+                                  aria-label={deleteTitle}
+                                  className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
       )}
 
       {/* Modal Add / Edit Class */}
       {classModal && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-[1px] sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6 dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 {classModal.isNew ? 'Tambah Kelas Baru' : `Edit Kelas ${classModal.data.name}`}
               </h2>
               <button
                 type="button"
                 onClick={() => setClassModal(null)}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1013,7 +1043,9 @@ export function ClassesUsersView({
             <form onSubmit={handleSaveClass} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Nama Kelas</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Nama Kelas
+                  </span>
                   <input
                     type="text"
                     required
@@ -1030,7 +1062,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Tingkat / Fase</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Tingkat / Fase
+                  </span>
                   <select
                     value={classModal.data.gradeLevel}
                     onChange={(e) => {
@@ -1056,7 +1090,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Tahun Pelajaran</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Tahun Pelajaran
+                  </span>
                   <input
                     type="text"
                     value={classModal.data.academicYear}
@@ -1072,7 +1108,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Semester Aktif</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Semester Aktif
+                  </span>
                   <select
                     value={classModal.data.activeSemester}
                     onChange={(e) =>
@@ -1095,7 +1133,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Program Keahlian</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Program Keahlian
+                  </span>
                   <input
                     type="text"
                     value={classModal.data.programKeahlian ?? ''}
@@ -1111,7 +1151,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Konsentrasi Keahlian</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Konsentrasi Keahlian
+                  </span>
                   <input
                     type="text"
                     value={classModal.data.konsentrasiKeahlian ?? ''}
@@ -1126,12 +1168,14 @@ export function ClassesUsersView({
                   />
                 </label>
               </div>
-              <p className="-mt-2 text-[11px] text-slate-500">
-                Jika Program atau Konsentrasi Keahlian dikosongkan, rapor A4 akan memakai nilai default dari Biodata Sekolah.
+              <p className="-mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                Jika Program atau Konsentrasi Keahlian dikosongkan, rapor F4 akan memakai nilai default dari Biodata Sekolah.
               </p>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">Pilih Akun Wali Kelas</span>
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Pilih Akun Wali Kelas
+                </span>
                 <select
                   value={classModal.data.waliKelasUid ?? ''}
                   onChange={(e) => {
@@ -1162,7 +1206,7 @@ export function ClassesUsersView({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     Nama Wali Kelas (Tercetak di Rapor)
                   </span>
                   <input
@@ -1179,7 +1223,7 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     NIP / NUPTK / NIY Wali Kelas
                   </span>
                   <input
@@ -1196,7 +1240,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Tempat Titi Mangsa</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Tempat Titi Mangsa
+                  </span>
                   <input
                     type="text"
                     value={classModal.data.titiMangsaTempat}
@@ -1211,7 +1257,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Tanggal Titi Mangsa</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Tanggal Titi Mangsa
+                  </span>
                   <input
                     type="date"
                     value={classModal.data.titiMangsaTanggal}
@@ -1226,18 +1274,18 @@ export function ClassesUsersView({
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2.5 border-t border-slate-200 pt-4">
+              <div className="flex justify-end gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setClassModal(null)}
-                  className="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={classSaving}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                 >
                   {classSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Simpan Kelas
@@ -1251,26 +1299,26 @@ export function ClassesUsersView({
       {/* Modal Add / Edit User */}
       {userModal && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-[1px] sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6 dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 {userModal.isNew ? 'Tambah Akun Pengguna Baru' : `Edit Akun: ${userModal.name}`}
               </h2>
               <button
                 type="button"
                 onClick={() => setUserModal(null)}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {userFormError && (
-              <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/60 dark:text-rose-300">
                 {userFormError}
               </div>
             )}
@@ -1278,7 +1326,9 @@ export function ClassesUsersView({
             <form onSubmit={handleSaveUser} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-medium text-slate-700">Nama Lengkap & Gelar</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Nama Lengkap & Gelar
+                  </span>
                   <input
                     type="text"
                     required
@@ -1290,7 +1340,9 @@ export function ClassesUsersView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Email Login</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Email Login
+                  </span>
                   <input
                     type="email"
                     required
@@ -1298,12 +1350,14 @@ export function ClassesUsersView({
                     value={userModal.email}
                     onChange={(e) => setUserModal({ ...userModal, email: e.target.value })}
                     placeholder="walikelas@smkannahdliyah.sch.id"
-                    className={`${inputClass} disabled:bg-slate-100`}
+                    className={`${inputClass} disabled:bg-slate-100 dark:disabled:bg-slate-800/50 dark:disabled:text-slate-400`}
                   />
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">NIP / NUPTK / NIY</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    NIP / NUPTK / NIY
+                  </span>
                   <input
                     type="text"
                     value={userModal.nip}
@@ -1315,7 +1369,7 @@ export function ClassesUsersView({
 
                 {userModal.isNew && (
                   <label className="block sm:col-span-2">
-                    <span className="text-xs font-medium text-slate-700">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                       Kata Sandi Awal (min. 6 karakter)
                     </span>
                     <div className="relative mt-1.5">
@@ -1325,12 +1379,12 @@ export function ClassesUsersView({
                         value={userModal.password}
                         onChange={(e) => setUserModal({ ...userModal, password: e.target.value })}
                         placeholder="Minimal 6 karakter"
-                        className="block w-full rounded-md border border-slate-300 bg-white py-2 pl-3 pr-10 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="block w-full rounded-md border border-slate-300 bg-white py-2 pl-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                       />
                       <button
                         type="button"
                         onClick={() => setShowUserPassword((p) => !p)}
-                        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700"
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                       >
                         {showUserPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -1343,7 +1397,9 @@ export function ClassesUsersView({
                 )}
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-700">Peran Pengguna</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Peran Pengguna
+                  </span>
                   <select
                     value={userModal.role}
                     onChange={(e) =>
@@ -1355,13 +1411,15 @@ export function ClassesUsersView({
                     className={inputClass}
                   >
                     <option value="wali_kelas">Wali Kelas</option>
-                    <option value="admin">Admin Kurikulum</option>
+                    <option value="admin">Admin Operator</option>
                   </select>
                 </label>
 
                 {userModal.role === 'wali_kelas' && (
                   <label className="block">
-                    <span className="text-xs font-medium text-slate-700">Kelas Ditugaskan</span>
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Kelas Ditugaskan
+                    </span>
                     <select
                       value={userModal.assignedClassId}
                       onChange={(e) =>
@@ -1380,24 +1438,24 @@ export function ClassesUsersView({
                 )}
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer pt-1">
+              <label className="inline-flex cursor-pointer items-center gap-2 pt-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={userModal.isActive}
                   onChange={(e) => setUserModal({ ...userModal, isActive: e.target.checked })}
-                  className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                  className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800"
                 />
                 Akun Aktif (dapat login ke sistem)
               </label>
 
-              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
                 <div>
                   {!userModal.isNew && (
                     <button
                       type="button"
                       onClick={handleSendPasswordReset}
                       disabled={resetSending || !userModal.email}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       {resetSending ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1412,14 +1470,14 @@ export function ClassesUsersView({
                   <button
                     type="button"
                     onClick={() => setUserModal(null)}
-                    className="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={userSaving}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                   >
                     {userSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     Simpan Akun

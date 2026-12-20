@@ -15,10 +15,12 @@ import {
   Loader2,
   LogOut,
   Menu,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Printer,
   ShieldCheck,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
@@ -121,19 +123,19 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-            <AlertTriangle className="mx-auto h-10 w-10 text-amber-600" />
-            <h1 className="mt-3 text-base font-bold text-slate-900">
+        <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6 dark:bg-slate-950">
+          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-700/80 dark:bg-slate-900">
+            <AlertTriangle className="mx-auto h-10 w-10 text-amber-600 dark:text-amber-400" />
+            <h1 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
               Terjadi Gangguan Koneksi atau Akses Data
             </h1>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               Sistem mengalami kendala saat memproses data Cloud Firestore. Silakan muat ulang halaman atau periksa hak akses akun Anda.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+              className="mt-5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               Muat Ulang Halaman
             </button>
@@ -170,9 +172,34 @@ function ERaporApp() {
       return false;
     }
   });
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('jrapor_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [lastSavedAt, setLastSavedAt] = useState<Date>(() => new Date());
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('jrapor_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const toggleSidebarCollapsed = () => {
     setSidebarCollapsed((prev) => {
@@ -409,7 +436,7 @@ function ERaporApp() {
         ) {
           profile = {
             uid: fbUser.uid,
-            name: fbUser.displayName || 'Admin Kurikulum',
+            name: fbUser.displayName || 'Admin Operator',
             email: fbUser.email,
             nip: '-',
             role: 'admin',
@@ -430,7 +457,7 @@ function ERaporApp() {
           setAuthError(
             isGoogleAttempt || isGoogleOnly
               ? 'Akun Google ini tidak terdaftar sebagai Admin.'
-              : 'Akun Anda belum terdaftar di sistem J-Rapor. Hubungi Admin Kurikulum untuk mendaftarkan profil dan penugasan kelas.'
+              : 'Akun Anda belum terdaftar di sistem J-Rapor. Hubungi Admin Operator untuk mendaftarkan profil dan penugasan kelas.'
           );
           await signOut(auth);
           setAuthReady(true);
@@ -440,8 +467,8 @@ function ERaporApp() {
         if (!profile.isActive) {
           setAuthError(
             isGoogleAttempt
-              ? 'Akun Google ini sedang dinonaktifkan oleh Admin Kurikulum.'
-              : 'Akun Anda sedang dinonaktifkan oleh Admin Kurikulum.'
+              ? 'Akun Google ini sedang dinonaktifkan oleh Admin Operator.'
+              : 'Akun Anda sedang dinonaktifkan oleh Admin Operator.'
           );
           await signOut(auth);
           setAuthReady(true);
@@ -1275,23 +1302,23 @@ function ERaporApp() {
   // Wali kelas without assigned class fallback
   if (!activeClass && !workspaceLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6 dark:bg-slate-950">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-700/80 dark:bg-slate-900">
           <img
             src="/assets/aistudio/logo_2479db13.png"
             alt={`Logo ${schoolDisplayName}`}
-            className="mx-auto h-14 w-14 object-contain"
+            className="mx-auto h-14 w-14 rounded-lg bg-white object-contain p-1"
           />
-          <h1 className="mt-3 text-base font-bold text-slate-900">
+          <h1 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
             Kelas Belum Ditugaskan
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-            Akun Anda ({currentUser.email}) belum terhubung ke kelas mana pun. Hubungi Admin Kurikulum untuk menugaskan kelas pada menu Manajemen Kelas & Akun.
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            Akun Anda ({currentUser.email}) belum terhubung ke kelas mana pun. Hubungi Admin Operator untuk menugaskan kelas pada menu Manajemen Kelas & Akun.
           </p>
           <button
             type="button"
             onClick={() => signOut(auth)}
-            className="mt-5 inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+            className="mt-5 inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
           >
             <LogOut className="h-3.5 w-3.5" />
             Keluar dari Akun
@@ -1308,7 +1335,7 @@ function ERaporApp() {
       : allowedAcademicSemesters[0] ?? 1;
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Hidden JSON import input */}
       <input
         ref={jsonInputRef}
@@ -1561,7 +1588,7 @@ function ERaporApp() {
           <div className={`px-1 text-xs ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
             <p className="truncate font-semibold text-white">{currentUser.name}</p>
             <p className="mt-0.5 truncate text-[11px] text-emerald-400">
-              {isAdmin ? 'Admin Kurikulum' : `Wali Kelas · ${activeClass?.name ?? '-'}`}
+              {isAdmin ? 'Admin Operator' : `Wali Kelas · ${activeClass?.name ?? '-'}`}
             </p>
             {activeClass && (
               <p className="mt-1.5 text-[11px] text-slate-400 tabular-nums">
@@ -1598,41 +1625,41 @@ function ERaporApp() {
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip print:overflow-visible">
         {/* Top Bar */}
-        <header className="no-print sticky top-0 z-20 flex h-14 w-full items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
+        <header className="no-print sticky top-0 z-20 flex h-14 w-full items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 shadow-xs sm:h-16 sm:gap-4 sm:px-6 lg:px-8 dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-none">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden shrink-0"
+              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden shrink-0 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
               aria-label="Buka menu navigasi"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex min-w-0 items-center gap-2 text-sm">
-              <span className="hidden text-slate-500 md:inline whitespace-nowrap">
+              <span className="hidden text-slate-500 md:inline whitespace-nowrap dark:text-slate-400">
                 J-Rapor · {schoolDisplayName}
               </span>
-              <span className="hidden text-slate-300 md:inline" aria-hidden="true">
+              <span className="hidden text-slate-300 md:inline dark:text-slate-600" aria-hidden="true">
                 /
               </span>
-              <span className="truncate font-semibold text-slate-900">
+              <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
                 {activeNavItem.shortLabel}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Compact mobile save status */}
             <span className="inline-flex items-center sm:hidden" aria-live="polite">
               {saveStatus === 'saving' && (
                 <Loader2
-                  className="h-4 w-4 animate-spin text-slate-500"
+                  className="h-4 w-4 animate-spin text-slate-500 dark:text-slate-400"
                   aria-label="Menyimpan..."
                 />
               )}
               {saveStatus === 'error' && (
                 <AlertTriangle
-                  className="h-4 w-4 text-rose-600"
+                  className="h-4 w-4 text-rose-600 dark:text-rose-400"
                   aria-label="Gagal menyimpan"
                 />
               )}
@@ -1641,14 +1668,17 @@ function ERaporApp() {
             {/* Admin Class Switcher */}
             {isAdmin && classes.length > 0 && (
               <div className="flex items-center gap-2">
-                <label htmlFor="admin-class-switcher" className="hidden text-xs text-slate-500 md:inline">
+                <label
+                  htmlFor="admin-class-switcher"
+                  className="hidden text-xs text-slate-500 md:inline dark:text-slate-400"
+                >
                   Kelas:
                 </label>
                 <select
                   id="admin-class-switcher"
                   value={activeClassId}
                   onChange={(e) => handleSelectClass(e.target.value)}
-                  className="max-w-[120px] truncate rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:max-w-[200px] sm:px-2.5 md:max-w-none"
+                  className="max-w-[116px] truncate rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:max-w-[200px] sm:px-2.5 md:max-w-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                 >
                   {classes.map((cls) => (
                     <option key={cls.id} value={cls.id}>
@@ -1660,28 +1690,44 @@ function ERaporApp() {
             )}
 
             <span
-              className="hidden items-center gap-1.5 text-xs text-slate-500 tabular-nums sm:inline-flex whitespace-nowrap"
+              className="hidden items-center gap-1.5 text-xs text-slate-500 tabular-nums sm:inline-flex whitespace-nowrap dark:text-slate-400"
               aria-live="polite"
             >
               {saveStatus === 'saved' && (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   Tersimpan · {formatTimeClock(lastSavedAt)}
                 </>
               )}
               {saveStatus === 'saving' && (
-                <span className="inline-flex items-center gap-1.5 text-slate-600">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500 dark:text-slate-400" aria-hidden="true" />
                   Menyimpan...
                 </span>
               )}
               {saveStatus === 'error' && (
-                <span className="inline-flex items-center gap-1.5 font-medium text-rose-600">
+                <span className="inline-flex items-center gap-1.5 font-medium text-rose-600 dark:text-rose-400">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Gagal menyimpan (cek koneksi)
                 </span>
               )}
             </span>
+
+            {/* Global Light / Dark Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+              aria-label={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+              aria-pressed={theme === 'dark'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 shrink-0 dark:border-slate-600 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700 dark:hover:text-amber-200"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
 
             {activeNav !== 'print' && (
               <button
@@ -1689,7 +1735,7 @@ function ERaporApp() {
                 onClick={() =>
                   handleQuickPrint(state.students[0]?.id ?? '', state.activeSemester)
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 sm:px-3.5 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 sm:px-3.5 whitespace-nowrap shrink-0 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
                 <Printer className="h-3.5 w-3.5 shrink-0" />
                 <span className="sm:hidden">Cetak</span>
@@ -1703,8 +1749,8 @@ function ERaporApp() {
         <main className="flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 print:p-0">
           <div className="mx-auto w-full max-w-6xl print:max-w-none">
             {workspaceLoading ? (
-              <div className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-16 text-sm text-slate-600">
-                <Loader2 className="h-4 w-4 animate-spin text-slate-700" />
+              <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-16 text-sm text-slate-600 shadow-sm dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-300">
+                <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
                 Memuat data kelas {activeClass?.name ?? ''}...
               </div>
             ) : (
@@ -1831,7 +1877,7 @@ function ERaporApp() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-4 left-3 right-3 z-50 flex items-center justify-between gap-3 rounded-md border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-lg sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm"
+          className="no-print fixed bottom-4 left-3 right-3 z-50 flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-lg sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm dark:border-emerald-500/40 dark:bg-slate-800"
         >
           <span>{toast}</span>
           <button

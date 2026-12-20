@@ -51,9 +51,13 @@ const ALL_SEMESTERS: Semester[] = [1, 2, 3, 4, 5, 6];
 
 function ProgressBar({ percent }: { percent: number }) {
   const color =
-    percent >= 100 ? 'bg-emerald-600' : percent > 0 ? 'bg-amber-500' : 'bg-slate-300';
+    percent >= 100
+      ? 'bg-emerald-600 dark:bg-emerald-500'
+      : percent > 0
+        ? 'bg-amber-500 dark:bg-amber-400'
+        : 'bg-slate-300 dark:bg-slate-600';
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/70">
       <div
         className={`h-full transition-all duration-200 ${color}`}
         style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
@@ -64,12 +68,12 @@ function ProgressBar({ percent }: { percent: number }) {
 
 function StatusText({ percent }: { percent: number }) {
   if (percent >= 100) {
-    return <span className="font-medium text-emerald-700">Lengkap</span>;
+    return <span className="font-medium text-emerald-700 dark:text-emerald-400">Lengkap</span>;
   }
   if (percent > 0) {
-    return <span className="font-medium text-amber-700">Sebagian</span>;
+    return <span className="font-medium text-amber-700 dark:text-amber-300">Sebagian</span>;
   }
-  return <span className="text-slate-500">Belum diisi</span>;
+  return <span className="text-slate-500 dark:text-slate-400">Belum diisi</span>;
 }
 
 export function DashboardView({
@@ -194,20 +198,20 @@ export function DashboardView({
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Header & Active Semester Switcher */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:pb-6 lg:flex-row lg:items-end dark:border-slate-700/80">
         <div>
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {schoolDisplayName} · NPSN {state.school.npsn || '-'}
           </p>
-          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
             Dashboard J-Rapor
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             Ringkasan data peserta didik, kelengkapan nilai Kurikulum Merdeka, dan pintasan cetak rapor.
           </p>
         </div>
         {userRole !== 'admin' && (
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-slate-200/70 p-1 self-start lg:self-auto">
+          <div className="flex max-w-full items-center gap-1 rounded-lg border border-slate-200 bg-slate-200/80 p-1 self-start lg:self-auto dark:border-slate-700/80 dark:bg-slate-800/80">
             {visibleSemesters.map((sem) => {
               const active = state.activeSemester === sem;
               return (
@@ -217,8 +221,8 @@ export function DashboardView({
                   onClick={() => onChangeActiveSemester(sem)}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   Sem {toRoman(sem)}
@@ -231,23 +235,23 @@ export function DashboardView({
 
       {/* KPI Strip — Global School KPIs for Admin, Class KPIs for Wali Kelas */}
       {userRole === 'admin' ? (
-        <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          <div className="p-4 sm:border-b sm:border-r sm:border-slate-200 sm:p-5 lg:border-b-0 lg:border-r-0">
-            <p className="text-xs font-medium text-slate-500">Total Seluruh Siswa</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Seluruh Siswa</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
               {globalStats.totalStudents}
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
+            <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-400">
               {globalStats.maleCount} Laki-laki · {globalStats.femaleCount} Perempuan
             </p>
           </div>
 
-          <div className="p-4 sm:border-b sm:border-slate-200 sm:p-5 lg:border-b-0">
-            <p className="text-xs font-medium text-slate-500">Total Kelas Aktif</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Kelas Aktif</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
               {globalStats.totalClasses}
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 truncate">
+            <p className="mt-1.5 text-xs text-slate-600 truncate dark:text-slate-400">
               Kelas terpilih: {activeSetting.kelas || '-'} (Fase {activeSetting.fase})
             </p>
           </div>
@@ -255,97 +259,101 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('classes_users')}
-            className="group p-4 text-left transition-colors hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none sm:border-r sm:border-slate-200 sm:p-5 lg:border-r-0"
+            className="group rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-5 dark:border-slate-700/80 dark:bg-slate-900 dark:hover:border-emerald-500/60 dark:hover:bg-slate-800/80"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-500">Total Akun Wali Kelas</p>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-400 transition-colors group-hover:text-slate-900">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Akun Wali Kelas</p>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-400 transition-colors group-hover:text-emerald-700 dark:text-slate-500 dark:group-hover:text-emerald-400">
                 Kelola
                 <ArrowRight className="h-3 w-3" />
               </span>
             </div>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
               {globalStats.totalWaliAccounts}
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
+            <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-400">
               {globalStats.activeWaliAccounts} akun aktif · {globalStats.adminAccounts} admin
             </p>
             {globalStats.missingWaliAccounts > 0 && (
-              <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-amber-700 tabular-nums">
-                <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+              <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-amber-700 tabular-nums dark:text-amber-300">
+                <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 {globalStats.missingWaliAccounts} wali kelas belum punya akun
               </p>
             )}
           </button>
 
-          <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-slate-500">Rata-rata Progres Input</p>
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Progres Input</p>
             <p
               className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl ${
-                globalStats.avgCompletionPercent >= 100 ? 'text-emerald-700' : 'text-slate-900'
+                globalStats.avgCompletionPercent >= 100
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-slate-900 dark:text-slate-100'
               }`}
             >
               {globalStats.avgCompletionPercent}%
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
+            <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-400">
               {globalStats.completedClassesCount} dari {globalStats.totalClasses} kelas tuntas 100%
             </p>
           </div>
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-white lg:grid-cols-4">
-            <div className="min-w-0 border-b border-r border-slate-200 p-3.5 sm:p-5 lg:border-b-0">
-              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
                 Total Peserta Didik
               </p>
-              <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+              <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
                 {totalStudents}
               </p>
-              <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs">
+              <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs dark:text-slate-400">
                 {maleCount} L · {femaleCount} P
               </p>
             </div>
 
-            <div className="min-w-0 border-b border-slate-200 p-3.5 sm:p-5 lg:border-b-0 lg:border-r">
-              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
                 Kelas & Fase Aktif
               </p>
-              <p className="mt-1.5 break-words text-xl font-bold leading-tight tracking-tight text-slate-900 sm:mt-2 sm:text-3xl">
+              <p className="mt-1.5 break-words text-xl font-bold leading-tight tracking-tight text-slate-900 sm:mt-2 sm:text-3xl dark:text-slate-100">
                 {activeSetting.kelas || '-'}
               </p>
-              <p className="mt-1 text-[11px] leading-snug text-slate-600 sm:mt-1.5 sm:text-xs">
+              <p className="mt-1 text-[11px] leading-snug text-slate-600 sm:mt-1.5 sm:text-xs dark:text-slate-400">
                 Fase {activeSetting.fase} · Sem {toRoman(state.activeSemester)} · {activeSetting.tahunPelajaran}
               </p>
             </div>
 
-            <div className="min-w-0 border-r border-slate-200 p-3.5 sm:p-5">
-              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
                 {isPklActive ? 'Kelengkapan PKL' : `Nilai Sem ${toRoman(state.activeSemester)}`}
               </p>
               <p
                 className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl ${
-                  activeMainCompletion.percent >= 100 ? 'text-emerald-700' : 'text-slate-900'
+                  activeMainCompletion.percent >= 100
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-slate-900 dark:text-slate-100'
                 }`}
               >
                 {activeMainCompletion.percent}%
               </p>
-              <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs">
+              <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs dark:text-slate-400">
                 {activeMainCompletion.filled}/{activeMainCompletion.total}{' '}
                 {isPklActive ? 'siswa selesai' : 'entri nilai terisi'}
               </p>
             </div>
 
-            <div className="min-w-0 p-3.5 sm:p-5">
-              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+              <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
                 {isPklActive ? 'Titi Mangsa Rapor' : `Capaian P5 Sem ${toRoman(state.activeSemester)}`}
               </p>
               {isPklActive ? (
                 <>
-                  <p className="mt-1.5 text-base font-bold leading-snug tracking-tight text-slate-900 sm:mt-2 sm:text-xl">
+                  <p className="mt-1.5 text-base font-bold leading-snug tracking-tight text-slate-900 sm:mt-2 sm:text-xl dark:text-slate-100">
                     {formatDateId(activeSetting.tanggalTitiMangsa)}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-600 sm:mt-2 sm:text-xs">
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-600 sm:mt-2 sm:text-xs dark:text-slate-400">
                     Wali: {activeSetting.namaWaliKelas || '-'}
                   </p>
                 </>
@@ -354,13 +362,13 @@ export function DashboardView({
                   <p
                     className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl ${
                       (activeSecondaryCompletion?.percent ?? 0) >= 100
-                        ? 'text-emerald-700'
-                        : 'text-slate-900'
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-slate-900 dark:text-slate-100'
                     }`}
                   >
                     {activeSecondaryCompletion?.percent ?? 0}%
                   </p>
-                  <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs">
+                  <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs dark:text-slate-400">
                     {(activeSecondaryCompletion?.total ?? 0) === 0
                       ? 'Belum ada proyek aktif'
                       : `${activeSecondaryCompletion?.filled ?? 0}/${activeSecondaryCompletion?.total ?? 0} dimensi · ${activeSecondaryCompletion?.activeProjects ?? 0} proyek`}
@@ -371,7 +379,7 @@ export function DashboardView({
           </div>
 
           {/* Indikator Kesiapan Cetak Rapor Semester Aktif */}
-          <div className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3.5 sm:px-5 md:flex-row md:items-center">
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm sm:px-5 md:flex-row md:items-center dark:border-slate-700/80 dark:bg-slate-900">
             <div className="flex flex-col items-start gap-2.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
               <button
                 type="button"
@@ -381,17 +389,17 @@ export function DashboardView({
                 className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
               >
                 {waliTitiMangsaReady ? (
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0 dark:text-amber-400" aria-hidden="true" />
                 )}
                 <span>
-                  <span className="text-slate-600">Wali Kelas & Titi Mangsa:</span>{' '}
+                  <span className="text-slate-600 dark:text-slate-400">Wali Kelas & Titi Mangsa:</span>{' '}
                   <span
                     className={
                       waliTitiMangsaReady
-                        ? 'font-medium text-emerald-700'
-                        : 'font-medium text-amber-700'
+                        ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                        : 'font-medium text-amber-700 dark:text-amber-300'
                     }
                   >
                     {waliTitiMangsaReady
@@ -408,15 +416,17 @@ export function DashboardView({
                   className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
                 >
                   {pklAttendanceNotesReady.ready ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0 dark:text-emerald-400" aria-hidden="true" />
                   ) : (
-                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0 dark:text-amber-400" aria-hidden="true" />
                   )}
                   <span>
-                    <span className="text-slate-600">Penempatan & Catatan PKL:</span>{' '}
+                    <span className="text-slate-600 dark:text-slate-400">Penempatan & Catatan PKL:</span>{' '}
                     <span
                       className={`tabular-nums font-medium ${
-                        pklAttendanceNotesReady.ready ? 'text-emerald-700' : 'text-amber-700'
+                        pklAttendanceNotesReady.ready
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-amber-700 dark:text-amber-300'
                       }`}
                     >
                       {pklAttendanceNotesReady.filled}/{pklAttendanceNotesReady.total} siswa lengkap
@@ -431,17 +441,17 @@ export function DashboardView({
                     className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
                   >
                     {(activeEkskulCompletion?.percent ?? 0) >= 100 ? (
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 sm:mt-0 dark:text-emerald-400" aria-hidden="true" />
                     ) : (
-                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0 dark:text-amber-400" aria-hidden="true" />
                     )}
                     <span>
-                      <span className="text-slate-600">Ekskul & Kehadiran:</span>{' '}
+                      <span className="text-slate-600 dark:text-slate-400">Ekskul & Kehadiran:</span>{' '}
                       <span
                         className={`tabular-nums font-medium ${
                           (activeEkskulCompletion?.percent ?? 0) >= 100
-                            ? 'text-emerald-700'
-                            : 'text-amber-700'
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-amber-700 dark:text-amber-300'
                         }`}
                       >
                         {activeEkskulCompletion?.filled ?? 0}/{activeEkskulCompletion?.total ?? 0} siswa (
@@ -456,10 +466,10 @@ export function DashboardView({
                       onClick={() => onNavigate('p5')}
                       className="inline-flex items-start gap-1.5 text-left leading-snug transition-colors hover:underline sm:items-center"
                     >
-                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0" aria-hidden="true" />
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 sm:mt-0 dark:text-amber-400" aria-hidden="true" />
                       <span>
-                        <span className="text-slate-600">Penilaian P5:</span>{' '}
-                        <span className="tabular-nums font-medium text-amber-700">
+                        <span className="text-slate-600 dark:text-slate-400">Penilaian P5:</span>{' '}
+                        <span className="tabular-nums font-medium text-amber-700 dark:text-amber-300">
                           {activeSecondaryCompletion?.total === 0
                             ? 'Belum ada proyek aktif'
                             : `${activeSecondaryCompletion?.percent ?? 0}% selesai`}
@@ -474,7 +484,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onQuickPrint(sortedStudents[0]?.id ?? '', state.activeSemester)}
-              className="inline-flex w-full items-center justify-between gap-1.5 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 md:w-auto md:justify-start md:border-t-0 md:pt-0"
+              className="inline-flex w-full items-center justify-between gap-1.5 border-t border-slate-200 pt-2.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 md:w-auto md:justify-start md:border-t-0 md:pt-0 dark:border-slate-700 dark:text-slate-100 dark:hover:text-emerald-400"
             >
               <span>Buka pratinjau cetak</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -488,25 +498,25 @@ export function DashboardView({
         <section className="space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 Ringkasan Progres Semua Kelas
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Pantau progres pengisian rapor tiap rombongan belajar. Klik aksi untuk langsung mengelola atau mencetak kelas tersebut.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('classes_users')}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 self-start sm:self-auto dark:text-slate-200 dark:hover:text-emerald-400"
             >
               Kelola kelas & akun
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          {/* Mobile cards */}
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white md:hidden">
+          {/* Mobile separated cards */}
+          <div className="space-y-3 md:hidden">
             {allClassesProgress.map((item) => {
               const isCurrentCls = item.classRoom.id === activeClassId;
               const isEmptyClass = item.studentCount === 0;
@@ -515,28 +525,32 @@ export function DashboardView({
                 <div
                   key={item.classRoom.id}
                   onClick={() => onSelectClass?.(item.classRoom.id)}
-                  className={`cursor-pointer p-4 transition-colors hover:bg-slate-50 ${
-                    isCurrentCls ? 'bg-slate-50/90' : ''
+                  className={`cursor-pointer rounded-xl border p-4 shadow-sm transition-colors ${
+                    isCurrentCls
+                      ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-600/60 dark:bg-emerald-950/30'
+                      : 'border-slate-200/90 bg-white hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:hover:bg-slate-800/80'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {item.classRoom.name}
                       {isCurrentCls && (
-                        <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                        <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                          · Aktif
+                        </span>
                       )}
                     </p>
-                    <span className="text-xs font-semibold text-slate-800 tabular-nums">
+                    <span className="text-xs font-semibold text-slate-800 tabular-nums dark:text-slate-100">
                       {item.completionPercent}%
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Fase {item.classRoom.fase} · Sem {toRoman(item.classRoom.activeSemester)} ·{' '}
                     {item.studentCount} siswa · Wali: {item.classRoom.waliKelasName || '-'}
                   </p>
                   <div className="mt-2.5 space-y-1.5">
                     <ProgressBar percent={item.completionPercent} />
-                    <p className="text-[11px] text-slate-600 tabular-nums">
+                    <p className="text-[11px] text-slate-600 tabular-nums dark:text-slate-300">
                       {isEmptyClass
                         ? 'Belum ada siswa'
                         : isSem6
@@ -555,17 +569,17 @@ export function DashboardView({
                             }`}
                     </p>
                   </div>
-                  <div className="mt-3 flex justify-end">
+                  <div className="mt-3 flex justify-end border-t border-slate-100 pt-2.5 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectClass?.(item.classRoom.id);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         isCurrentCls
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white'
+                          ? 'border-slate-900 bg-slate-900 text-white dark:border-emerald-500 dark:bg-emerald-600'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white'
                       }`}
                     >
                       {isEmptyClass ? (
@@ -587,10 +601,10 @@ export function DashboardView({
           </div>
 
           {/* Tablet/Desktop table */}
-          <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block dark:border-slate-700/80 dark:bg-slate-900">
             <table className="w-full min-w-[780px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600">
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300">
                   <th className="px-4 py-3">Kelas</th>
                   <th className="px-4 py-3">Wali Kelas</th>
                   <th className="px-4 py-3 text-center">Siswa</th>
@@ -599,7 +613,7 @@ export function DashboardView({
                   <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {allClassesProgress.map((item) => {
                   const isCurrentCls = item.classRoom.id === activeClassId;
                   const isEmptyClass = item.studentCount === 0;
@@ -608,49 +622,51 @@ export function DashboardView({
                     <tr
                       key={item.classRoom.id}
                       onClick={() => onSelectClass?.(item.classRoom.id)}
-                      className={`cursor-pointer transition-colors hover:bg-slate-50 ${
-                        isCurrentCls ? 'bg-slate-50' : ''
+                      className={`cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                        isCurrentCls ? 'bg-emerald-50/40 dark:bg-emerald-950/25' : ''
                       }`}
                     >
-                      <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
+                      <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap dark:text-slate-100">
                         {item.classRoom.name}
-                        <span className="ml-2 font-normal text-xs text-slate-500">
+                        <span className="ml-2 font-normal text-xs text-slate-500 dark:text-slate-400">
                           Fase {item.classRoom.fase} · Sem {toRoman(item.classRoom.activeSemester)}
                         </span>
                         {isCurrentCls && (
-                          <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                          <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                            · Aktif
+                          </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap dark:text-slate-300">
                         {item.classRoom.waliKelasName || '-'}
                       </td>
-                      <td className="px-4 py-3 text-center font-mono text-xs text-slate-700 tabular-nums">
+                      <td className="px-4 py-3 text-center font-mono text-xs text-slate-700 tabular-nums dark:text-slate-300">
                         {item.studentCount}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2.5">
                           <ProgressBar percent={item.completionPercent} />
-                          <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                          <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums dark:text-slate-200">
                             {item.completionPercent}%
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-400">
                         {isEmptyClass ? (
-                          <span className="text-slate-400">Belum ada siswa</span>
+                          <span className="text-slate-400 dark:text-slate-500">Belum ada siswa</span>
                         ) : isSem6 ? (
                           <span>
-                            PKL <span className="font-medium text-slate-800">{item.pklPercent ?? item.completionPercent}%</span>
-                            <span className="ml-1.5 text-[11px] text-slate-400">({item.completionDetail})</span>
+                            PKL <span className="font-medium text-slate-800 dark:text-slate-200">{item.pklPercent ?? item.completionPercent}%</span>
+                            <span className="ml-1.5 text-[11px] text-slate-400 dark:text-slate-500">({item.completionDetail})</span>
                           </span>
                         ) : (
                           <span>
-                            Nilai <span className="font-medium text-slate-800">{item.completionPercent}%</span>
+                            Nilai <span className="font-medium text-slate-800 dark:text-slate-200">{item.completionPercent}%</span>
                             {' · '}
-                            Ekskul <span className="font-medium text-slate-800">{item.ekskulPercent ?? 0}%</span>
+                            Ekskul <span className="font-medium text-slate-800 dark:text-slate-200">{item.ekskulPercent ?? 0}%</span>
                             {' · '}
                             P5{' '}
-                            <span className="font-medium text-slate-800">
+                            <span className="font-medium text-slate-800 dark:text-slate-200">
                               {item.p5Percent !== null && item.p5Percent !== undefined
                                 ? `${item.p5Percent}%`
                                 : '-'}
@@ -661,7 +677,7 @@ export function DashboardView({
                               item.pklPercent > 0 && (
                                 <>
                                   {' · '}
-                                  PKL <span className="font-medium text-slate-800">{item.pklPercent}%</span>
+                                  PKL <span className="font-medium text-slate-800 dark:text-slate-200">{item.pklPercent}%</span>
                                 </>
                               )}
                           </span>
@@ -676,8 +692,8 @@ export function DashboardView({
                           }}
                           className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                             isCurrentCls
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white'
+                              ? 'border-slate-900 bg-slate-900 text-white dark:border-emerald-500 dark:bg-emerald-600'
+                              : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white'
                           }`}
                         >
                           {isEmptyClass ? (
@@ -706,21 +722,21 @@ export function DashboardView({
       {userRole === 'wali_kelas' && onUpdateTitiMangsa && (
         <section
           id="wali-titi-mangsa-card"
-          className="scroll-mt-20 rounded-lg border border-slate-200 bg-white p-4 sm:p-5"
+          className="scroll-mt-20 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900"
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Pengaturan Titi Mangsa Rapor ({activeSetting.kelas})
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 Tempat dan tanggal penandatanganan rapor oleh Wali Kelas ({activeSetting.namaWaliKelas || '-'}).
               </p>
             </div>
             <div className="w-full space-y-2 sm:w-auto sm:min-w-[320px]">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block min-w-0">
-                  <span className="text-[11px] font-medium text-slate-600">Tempat</span>
+                  <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">Tempat</span>
                   <input
                     type="text"
                     value={activeSetting.tempatTitiMangsa}
@@ -728,24 +744,24 @@ export function DashboardView({
                       onUpdateTitiMangsa(e.target.value, activeSetting.tanggalTitiMangsa)
                     }
                     placeholder="Cirebon"
-                    className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-1.5"
+                    className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                   />
                 </label>
                 <label className="block min-w-0">
-                  <span className="text-[11px] font-medium text-slate-600">Tanggal Rapor</span>
+                  <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">Tanggal Rapor</span>
                   <input
                     type="date"
                     value={activeSetting.tanggalTitiMangsa}
                     onChange={(e) =>
                       onUpdateTitiMangsa(activeSetting.tempatTitiMangsa, e.target.value)
                     }
-                    className="mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 tabular-nums focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-1.5"
+                    className="mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                   />
                 </label>
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Pratinjau:{' '}
-                <span className="font-medium text-slate-700">
+                <span className="font-medium text-slate-700 dark:text-slate-200">
                   {activeSetting.tempatTitiMangsa || 'Cirebon'},{' '}
                   {formatDateId(activeSetting.tanggalTitiMangsa)}
                 </span>
@@ -759,34 +775,34 @@ export function DashboardView({
       {userRole === 'admin' ? (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Compact Kelengkapan Input per Semester (Kelas Terpilih) */}
-          <section className="flex flex-col rounded-lg border border-slate-200 bg-white xl:col-span-6">
-            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 px-4 py-3">
+          <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-6 dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700/80">
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-slate-900">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Kelengkapan Input per Semester
                 </h2>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Kelas terpilih: <span className="font-medium text-slate-700">{activeSetting.kelas || '-'}</span> · Fase {activeSetting.fase} · Wali: {activeSetting.namaWaliKelas || '-'}
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Kelas terpilih: <span className="font-medium text-slate-700 dark:text-slate-200">{activeSetting.kelas || '-'}</span> · Fase {activeSetting.fase} · Wali: {activeSetting.namaWaliKelas || '-'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate(state.activeSemester === 6 ? 'pkl' : 'grades')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 dark:text-slate-200 dark:hover:text-emerald-400"
               >
                 Lanjut input
                 <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-100 bg-slate-50/60 px-4 py-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-200 bg-slate-50 px-4 py-2 text-[11px] dark:border-slate-700/80 dark:bg-slate-800/60">
               <span className="inline-flex items-center gap-1">
                 {waliTitiMangsaReady ? (
-                  <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 )}
-                <span className={waliTitiMangsaReady ? 'font-medium text-emerald-700' : 'font-medium text-amber-700'}>
+                <span className={waliTitiMangsaReady ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'font-medium text-amber-700 dark:text-amber-300'}>
                   Titi Mangsa {waliTitiMangsaReady ? 'Siap' : 'Belum lengkap'}
                 </span>
               </span>
@@ -803,13 +819,15 @@ export function DashboardView({
                 className="inline-flex items-center gap-1 text-left transition-colors hover:underline"
               >
                 {bioSummary.incompleteCount === 0 ? (
-                  <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 )}
                 <span
                   className={`font-medium tabular-nums ${
-                    bioSummary.incompleteCount === 0 ? 'text-emerald-700' : 'text-amber-700'
+                    bioSummary.incompleteCount === 0
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-amber-700 dark:text-amber-300'
                   }`}
                 >
                   {bioSummary.incompleteCount === 0
@@ -822,15 +840,15 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => onNavigate('p5')}
-                  className="inline-flex items-center gap-1 font-medium text-amber-700 transition-colors hover:underline tabular-nums"
+                  className="inline-flex items-center gap-1 font-medium text-amber-700 transition-colors hover:underline tabular-nums dark:text-amber-300"
                 >
-                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   P5: {activeSecondaryCompletion?.total === 0 ? 'Belum aktif' : `${activeSecondaryCompletion?.percent ?? 0}%`}
                 </button>
               )}
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800">
               {visibleSemesters.map((sem) => {
                 const isCurrent = sem === state.activeSemester;
                 if (sem === 6) {
@@ -840,23 +858,25 @@ export function DashboardView({
                       key={sem}
                       type="button"
                       onClick={() => onChangeActiveSemester(sem)}
-                      className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 ${
-                        isCurrent ? 'bg-slate-50' : ''
+                      className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                        isCurrent ? 'bg-emerald-50/40 dark:bg-emerald-950/25' : ''
                       }`}
                     >
-                      <span className="font-medium text-slate-900 whitespace-nowrap">
+                      <span className="font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
                         Sem VI (PKL)
                         {isCurrent && (
-                          <span className="ml-1.5 text-[11px] font-medium text-emerald-700">· Aktif</span>
+                          <span className="ml-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                            · Aktif
+                          </span>
                         )}
                       </span>
                       <div className="flex flex-1 items-center gap-2 max-w-[140px]">
                         <ProgressBar percent={pkl.percent} />
-                        <span className="w-8 text-right font-medium text-slate-700 tabular-nums">
+                        <span className="w-8 text-right font-medium text-slate-700 tabular-nums dark:text-slate-200">
                           {pkl.percent}%
                         </span>
                       </div>
-                      <span className="hidden text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:inline">
+                      <span className="hidden text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:inline dark:text-slate-400">
                         {pkl.filled}/{pkl.total} siswa
                       </span>
                     </button>
@@ -870,23 +890,25 @@ export function DashboardView({
                     key={sem}
                     type="button"
                     onClick={() => onChangeActiveSemester(sem)}
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 ${
-                      isCurrent ? 'bg-slate-50' : ''
+                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                      isCurrent ? 'bg-emerald-50/40 dark:bg-emerald-950/25' : ''
                     }`}
                   >
-                    <span className="font-medium text-slate-900 whitespace-nowrap">
+                    <span className="font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
                       Sem {toRoman(sem)}
                       {isCurrent && (
-                        <span className="ml-1.5 text-[11px] font-medium text-emerald-700">· Aktif</span>
+                        <span className="ml-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                          · Aktif
+                        </span>
                       )}
                     </span>
                     <div className="flex flex-1 items-center gap-2 max-w-[140px]">
                       <ProgressBar percent={g.percent} />
-                      <span className="w-8 text-right font-medium text-slate-700 tabular-nums">
+                      <span className="w-8 text-right font-medium text-slate-700 tabular-nums dark:text-slate-200">
                         {g.percent}%
                       </span>
                     </div>
-                    <span className="hidden text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:inline">
+                    <span className="hidden text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:inline dark:text-slate-400">
                       Ekskul {m.percent}% · P5 {p.total > 0 ? `${p.percent}%` : '-'}
                     </span>
                   </button>
@@ -896,20 +918,20 @@ export function DashboardView({
           </section>
 
           {/* Compact Pintasan Cetak Rapor (Kelas Terpilih) */}
-          <section className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white xl:col-span-6">
-            <div className="flex items-start justify-between gap-2 border-b border-slate-100 px-4 py-3">
+          <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-6 dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700/80">
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-slate-900">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Pintasan Cetak Rapor
                 </h2>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                   Pratinjau F4 Sem {toRoman(state.activeSemester)} ({activeSetting.kelas || '-'}).
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onQuickPrint(sortedStudents[0]?.id ?? '', state.activeSemester)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 dark:text-slate-200 dark:hover:text-emerald-400"
               >
                 Buka cetak
                 <ArrowRight className="h-3 w-3" />
@@ -917,7 +939,7 @@ export function DashboardView({
             </div>
 
             {sortedStudents.length > 0 && (
-              <div className="border-b border-slate-100 px-3 py-2">
+              <div className="border-b border-slate-200 px-3 py-2 dark:border-slate-700/80">
                 <div className="relative">
                   <Search
                     className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
@@ -929,7 +951,7 @@ export function DashboardView({
                     onChange={(e) => setStudentQuery(e.target.value)}
                     placeholder="Cari nama / NIS..."
                     aria-label="Cari siswa untuk pratinjau cetak rapor"
-                    className="w-full rounded-md border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full rounded-md border border-slate-300 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:bg-slate-800"
                   />
                 </div>
               </div>
@@ -937,41 +959,43 @@ export function DashboardView({
 
             {sortedStudents.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center p-5 text-center">
-                <p className="text-xs text-slate-600">Belum ada data peserta didik pada kelas ini.</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Belum ada data peserta didik pada kelas ini.
+                </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('students')}
-                  className="mt-2.5 rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+                  className="mt-2.5 rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                 >
                   Tambah / Import Siswa
                 </button>
               </div>
             ) : filteredStudents.length === 0 ? (
-              <div className="p-5 text-center text-xs text-slate-500">
+              <div className="p-5 text-center text-xs text-slate-500 dark:text-slate-400">
                 Tidak ada siswa yang cocok dengan &ldquo;{studentQuery}&rdquo;.
               </div>
             ) : (
-              <ul className="max-h-[188px] divide-y divide-slate-100 overflow-y-auto">
+              <ul className="max-h-[188px] divide-y divide-slate-200 overflow-y-auto dark:divide-slate-800">
                 {filteredStudents.map((student) => (
                   <li
                     key={student.id}
-                    className="flex items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-slate-50"
+                    className="flex items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-medium uppercase text-slate-900">
-                        <span className="mr-1.5 font-mono text-[11px] font-normal text-slate-400 tabular-nums">
+                      <p className="truncate text-xs font-medium uppercase text-slate-900 dark:text-slate-100">
+                        <span className="mr-1.5 font-mono text-[11px] font-normal text-slate-400 tabular-nums dark:text-slate-500">
                           {String(student.noUrut).padStart(2, '0')}
                         </span>
                         {student.namaLengkap}
                       </p>
-                      <p className="truncate font-mono text-[11px] text-slate-500 tabular-nums">
+                      <p className="truncate font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                         NIS {student.nis || '-'}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onQuickPrint(student.id, state.activeSemester)}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white whitespace-nowrap shrink-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white"
                     >
                       <Printer className="h-3 w-3" />
                       Pratinjau
@@ -988,10 +1012,10 @@ export function DashboardView({
           <section className="xl:col-span-7">
             <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Kelengkapan Input per Semester
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Klik baris semester untuk mengganti semester aktif.
                   {visibleSemesters.includes(6) && ' Semester VI khusus PKL.'}
                 </p>
@@ -1001,7 +1025,7 @@ export function DashboardView({
                   <button
                     type="button"
                     onClick={() => onNavigate('p5')}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:text-amber-900 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:text-amber-900 whitespace-nowrap shrink-0 dark:text-amber-300 dark:hover:text-amber-200"
                   >
                     Penilaian P5 ({activeSecondaryCompletion?.percent ?? 0}%)
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1010,7 +1034,7 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => onNavigate(state.activeSemester === 6 ? 'pkl' : 'grades')}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 dark:text-slate-200 dark:hover:text-emerald-400"
                 >
                   Lanjut input nilai
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1018,8 +1042,8 @@ export function DashboardView({
               </div>
             </div>
 
-            {/* Mobile Semester Cards */}
-            <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white md:hidden">
+            {/* Mobile separated semester cards */}
+            <div className="space-y-3 md:hidden">
               {visibleSemesters.map((sem) => {
                 const setting = state.semesterSettings[sem];
                 const isCurrent = sem === state.activeSemester;
@@ -1031,27 +1055,31 @@ export function DashboardView({
                       key={sem}
                       type="button"
                       onClick={() => onChangeActiveSemester(sem)}
-                      className={`block w-full p-4 text-left transition-colors hover:bg-slate-50 ${
-                        isCurrent ? 'bg-slate-50' : ''
+                      className={`block w-full rounded-xl border p-4 text-left shadow-sm transition-colors ${
+                        isCurrent
+                          ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-600/60 dark:bg-emerald-950/30'
+                          : 'border-slate-200/90 bg-white hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:hover:bg-slate-800/80'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-900">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                           Semester VI (PKL)
                           {isCurrent && (
-                            <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                            <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                              · Aktif
+                            </span>
                           )}
                         </span>
                         <span className="text-xs">
                           <StatusText percent={pkl.percent} />
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                         {setting.kelas} · Fase {setting.fase} · {pkl.filled}/{pkl.total} siswa PKL
                       </p>
                       <div className="mt-2.5 flex items-center gap-2.5">
                         <ProgressBar percent={pkl.percent} />
-                        <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                        <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums dark:text-slate-200">
                           {pkl.percent}%
                         </span>
                       </div>
@@ -1067,28 +1095,32 @@ export function DashboardView({
                     key={sem}
                     type="button"
                     onClick={() => onChangeActiveSemester(sem)}
-                    className={`block w-full p-4 text-left transition-colors hover:bg-slate-50 ${
-                      isCurrent ? 'bg-slate-50' : ''
+                    className={`block w-full rounded-xl border p-4 text-left shadow-sm transition-colors ${
+                      isCurrent
+                        ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-600/60 dark:bg-emerald-950/30'
+                        : 'border-slate-200/90 bg-white hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:hover:bg-slate-800/80'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         Semester {toRoman(sem)}
                         {isCurrent && (
-                          <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                          <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                            · Aktif
+                          </span>
                         )}
                       </span>
                       <span className="text-xs">
                         <StatusText percent={g.percent} />
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                    <p className="mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
                       {setting.kelas} · Fase {setting.fase} · Ekskul {m.percent}% · P5{' '}
                       {p.total > 0 ? `${p.percent}%` : '-'}
                     </p>
                     <div className="mt-2.5 flex items-center gap-2.5">
                       <ProgressBar percent={g.percent} />
-                      <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                      <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums dark:text-slate-200">
                         {g.percent}%
                       </span>
                     </div>
@@ -1098,10 +1130,10 @@ export function DashboardView({
             </div>
 
             {/* Tablet/Desktop Semester Table */}
-            <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
+            <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block dark:border-slate-700/80 dark:bg-slate-900">
               <table className="w-full min-w-[580px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300">
                     <th className="px-4 py-3">Semester</th>
                     <th className="px-4 py-3">Kelas / Fase</th>
                     <th className="px-4 py-3 w-44">Progres Utama</th>
@@ -1109,7 +1141,7 @@ export function DashboardView({
                     <th className="px-4 py-3 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {visibleSemesters.map((sem) => {
                     const setting = state.semesterSettings[sem];
                     const isCurrent = sem === state.activeSemester;
@@ -1130,28 +1162,30 @@ export function DashboardView({
                           aria-current={isCurrent ? 'true' : undefined}
                           onClick={() => onChangeActiveSemester(sem)}
                           onKeyDown={rowKeyDown}
-                          className={`cursor-pointer transition-colors hover:bg-slate-100/70 focus-visible:bg-slate-100 focus-visible:outline-none ${
-                            isCurrent ? 'bg-slate-50' : ''
+                          className={`cursor-pointer transition-colors hover:bg-slate-50 focus-visible:outline-none dark:hover:bg-slate-800/60 ${
+                            isCurrent ? 'bg-emerald-50/40 dark:bg-emerald-950/25' : ''
                           }`}
                         >
-                          <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">
+                          <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
                             Semester VI (PKL)
                             {isCurrent && (
-                              <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                              <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                                · Aktif
+                              </span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                          <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap dark:text-slate-400">
                             {setting.kelas} · Fase {setting.fase}
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2.5">
                               <ProgressBar percent={pkl.percent} />
-                              <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                              <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums dark:text-slate-200">
                                 {pkl.percent}%
                               </span>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+                          <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap dark:text-slate-400">
                             {pkl.filled}/{pkl.total} siswa PKL
                           </td>
                           <td className="px-4 py-3 text-right text-xs whitespace-nowrap">
@@ -1173,28 +1207,30 @@ export function DashboardView({
                         aria-current={isCurrent ? 'true' : undefined}
                         onClick={() => onChangeActiveSemester(sem)}
                         onKeyDown={rowKeyDown}
-                        className={`cursor-pointer transition-colors hover:bg-slate-100/70 focus-visible:bg-slate-100 focus-visible:outline-none ${
-                          isCurrent ? 'bg-slate-50' : ''
+                        className={`cursor-pointer transition-colors hover:bg-slate-50 focus-visible:outline-none dark:hover:bg-slate-800/60 ${
+                          isCurrent ? 'bg-emerald-50/40 dark:bg-emerald-950/25' : ''
                         }`}
                       >
-                        <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">
+                        <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
                           Semester {toRoman(sem)}
                           {isCurrent && (
-                            <span className="ml-2 text-xs font-medium text-emerald-700">· Aktif</span>
+                            <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                              · Aktif
+                            </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap dark:text-slate-400">
                           {setting.kelas} · Fase {setting.fase}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2.5">
                             <ProgressBar percent={g.percent} />
-                            <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums">
+                            <span className="w-9 text-right text-xs font-medium text-slate-700 tabular-nums dark:text-slate-200">
                               {g.percent}%
                             </span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-400">
                           Ekskul {m.percent}% · P5 {p.total > 0 ? `${p.percent}%` : '-'}
                         </td>
                         <td className="px-4 py-3 text-right text-xs whitespace-nowrap">
@@ -1212,25 +1248,25 @@ export function DashboardView({
           <section className="xl:col-span-5">
             <div className="mb-3 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Pintasan Cetak Rapor
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Buka pratinjau F4 Semester {toRoman(state.activeSemester)} ({activeSetting.kelas}).
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('students')}
-                className="text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 self-start sm:self-auto"
+                className="text-xs font-medium text-slate-900 hover:text-emerald-700 whitespace-nowrap shrink-0 self-start sm:self-auto dark:text-slate-200 dark:hover:text-emerald-400"
               >
                 Kelola siswa
               </button>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900">
               {sortedStudents.length > 0 && (
-                <div className="border-b border-slate-200 px-3 py-2.5">
+                <div className="border-b border-slate-200 px-3 py-2.5 dark:border-slate-700/80">
                   <div className="relative">
                     <Search
                       className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
@@ -1242,7 +1278,7 @@ export function DashboardView({
                       onChange={(e) => setStudentQuery(e.target.value)}
                       placeholder="Cari nama / NIS..."
                       aria-label="Cari siswa untuk pratinjau cetak rapor"
-                      className="w-full rounded-md border border-slate-200 bg-slate-50/70 py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-1.5"
+                      className="w-full rounded-md border border-slate-300 bg-slate-50 py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:bg-slate-800"
                     />
                   </div>
                 </div>
@@ -1250,41 +1286,43 @@ export function DashboardView({
 
               {sortedStudents.length === 0 ? (
                 <div className="p-8 text-center">
-                  <p className="text-sm text-slate-600">Belum ada data peserta didik.</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                    Belum ada data peserta didik.
+                  </p>
                   <button
                     type="button"
                     onClick={() => onNavigate('students')}
-                    className="mt-3 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+                    className="mt-3 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                   >
                     Tambah Siswa Pertama
                   </button>
                 </div>
               ) : filteredStudents.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-500">
+                <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
                   Tidak ada siswa yang cocok dengan &ldquo;{studentQuery}&rdquo;.
                 </div>
               ) : (
-                <ul className="max-h-[340px] divide-y divide-slate-200 overflow-y-auto">
+                <ul className="max-h-[340px] divide-y divide-slate-200 overflow-y-auto dark:divide-slate-800">
                   {filteredStudents.map((student) => (
                     <li
                       key={student.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50"
+                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium uppercase text-slate-900">
-                          <span className="mr-2 font-mono text-xs font-normal text-slate-400 tabular-nums">
+                        <p className="truncate text-sm font-medium uppercase text-slate-900 dark:text-slate-100">
+                          <span className="mr-2 font-mono text-xs font-normal text-slate-400 tabular-nums dark:text-slate-500">
                             {String(student.noUrut).padStart(2, '0')}
                           </span>
                           {student.namaLengkap}
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-slate-500 font-mono tabular-nums">
+                        <p className="mt-0.5 truncate text-xs text-slate-500 font-mono tabular-nums dark:text-slate-400">
                           NIS {student.nis || '-'} · {student.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onQuickPrint(student.id, state.activeSemester)}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white whitespace-nowrap shrink-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white"
                       >
                         <Printer className="h-3.5 w-3.5" />
                         Pratinjau
@@ -1299,25 +1337,25 @@ export function DashboardView({
       )}
 
       {/* Backup & Manajemen Data */}
-      <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 space-y-4 dark:border-slate-700/80 dark:bg-slate-900">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {userRole === 'admin'
               ? 'Cadangan & Pemulihan Data'
               : 'Arsip & Cadangan Data Kelas'}
           </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             {userRole === 'admin'
               ? `Seluruh perubahan tersinkronisasi otomatis ke Cloud Firestore. Backup JSON mencakup seluruh kelas, sedangkan Import JSON dan Reset Data hanya berlaku untuk kelas terpilih (${activeSetting.kelas || '-'}).`
               : 'Seluruh perubahan tersinkronisasi otomatis ke Cloud Firestore. Ekspor berkas JSON secara berkala sebagai arsip cadangan kelas.'}
           </p>
         </div>
-        <div className="flex flex-col justify-between gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex flex-col justify-between gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:gap-3 dark:border-slate-700/80">
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
             <button
               type="button"
               onClick={onExportJson}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 sm:w-auto sm:py-2"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <Download className="h-3.5 w-3.5" />
               {userRole === 'admin' ? 'Backup Semua Kelas' : 'Export Backup JSON'}
@@ -1326,7 +1364,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={onImportJsonClick}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Import Kelas: {activeSetting.kelas || '-'}
@@ -1337,7 +1375,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={onResetDemoClick}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-white px-3.5 py-2.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-white px-3.5 py-2.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:border-rose-700/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/80"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset Kelas Terpilih: {activeSetting.kelas || '-'}

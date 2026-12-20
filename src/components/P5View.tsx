@@ -355,20 +355,20 @@ export function P5View({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 sm:pb-5 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 sm:pb-5 lg:flex-row lg:items-end dark:border-slate-800">
         <div>
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {setting.kelas} · Fase {setting.fase} · Tahun Pelajaran {setting.tahunPelajaran}
           </p>
-          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
             Penilaian P5
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             Projek Penguatan Profil Pelajar Pancasila — atur proyek per semester dan nilai capaian dimensi peserta didik.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-lg bg-slate-200/70 p-1 self-start lg:self-auto">
+        <div className="inline-flex items-center gap-1 self-start rounded-lg border border-slate-200 bg-slate-200/75 p-1 lg:self-auto dark:border-slate-700/80 dark:bg-slate-800/90">
           {visibleSemesters.map((sem) => (
             <button
               key={sem}
@@ -376,8 +376,8 @@ export function P5View({
               onClick={() => setSemester(sem)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 semester === sem
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               Sem {toRoman(sem)}
@@ -388,14 +388,14 @@ export function P5View({
 
       {/* Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
-        <div className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-slate-200/70 p-1 sm:flex sm:w-auto">
+        <div className="grid w-full grid-cols-2 items-center gap-1 rounded-lg border border-slate-200 bg-slate-200/75 p-1 sm:flex sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/90">
           <button
             type="button"
             onClick={() => setTab('assess')}
             className={`rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap sm:px-3.5 sm:py-1.5 ${
               tab === 'assess'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
             }`}
           >
             Penilaian Siswa
@@ -405,8 +405,8 @@ export function P5View({
             onClick={() => setTab('config')}
             className={`rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap sm:px-3.5 sm:py-1.5 ${
               tab === 'config'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
             }`}
           >
             Pengaturan Proyek
@@ -415,15 +415,17 @@ export function P5View({
 
         {tab === 'assess' && (
           <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
-            <span className="shrink-0 text-xs text-slate-500">Pilih proyek:</span>
-            <div className="grid flex-1 grid-cols-2 items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:flex sm:flex-initial">
+            <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
+              Pilih proyek:
+            </span>
+            <div className="grid flex-1 grid-cols-2 items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xs sm:flex sm:flex-initial dark:border-slate-700/80 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setActiveProjectId('p1')}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:py-1 ${
                   effectiveProjectId === 'p1'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 Proyek 1
@@ -439,8 +441,8 @@ export function P5View({
                 }
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-40 sm:py-1 ${
                   effectiveProjectId === 'p2'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 Proyek 2
@@ -456,26 +458,29 @@ export function P5View({
             const projDims = getActiveP5Dimensions(proj.activeDimensi);
             const projDimIds = new Set(projDims.map((d) => d.id));
             return (
-              <section key={proj.id} className="rounded-lg border border-slate-200 bg-white">
-                <div className="flex flex-col items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-4">
+              <section
+                key={proj.id}
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900"
+              >
+                <div className="flex flex-col items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-4 dark:border-slate-800">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-semibold text-slate-900">
+                      <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         Proyek {idx + 1} {idx === 1 ? '(Opsional)' : ''}
                       </h2>
                       {idx === 1 && (
                         <span
                           className={`rounded px-2 py-0.5 text-[11px] font-medium ${
                             proj.aktif
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-slate-100 text-slate-600'
+                              ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-700/50 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              : 'border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
                           }`}
                         >
                           {proj.aktif ? 'Aktif' : 'Nonaktif'}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Semester {toRoman(semester)} · Tahun Pelajaran {setting.tahunPelajaran}
                     </p>
                   </div>
@@ -487,11 +492,13 @@ export function P5View({
                       onClick={() =>
                         onUpdateProject(semester, 'p2', { aktif: !proj.aktif })
                       }
-                      className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer select-none"
+                      className="inline-flex cursor-pointer select-none items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300"
                     >
                       <span
                         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                          proj.aktif ? 'bg-slate-900' : 'bg-slate-300'
+                          proj.aktif
+                            ? 'bg-slate-900 dark:bg-emerald-600'
+                            : 'bg-slate-300 dark:bg-slate-700'
                         }`}
                       >
                         <span
@@ -506,14 +513,16 @@ export function P5View({
                 </div>
 
                 {idx === 1 && !proj.aktif ? (
-                  <div className="px-4 py-4 text-xs text-slate-500 sm:px-6">
+                  <div className="px-4 py-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
                     Proyek 2 sedang dinonaktifkan untuk Semester {toRoman(semester)}. Proyek yang tidak dijalankan tidak mengurangi persentase kelengkapan P5 dan tidak ikut tercetak pada halaman rapor.
                   </div>
                 ) : (
                   <div className="space-y-5 p-4 sm:p-6">
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                       <label className="block md:col-span-2">
-                        <span className="text-xs font-medium text-slate-700">Judul Proyek</span>
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                          Judul Proyek
+                        </span>
                         <input
                           type="text"
                           value={proj.judul}
@@ -521,11 +530,13 @@ export function P5View({
                             onUpdateProject(semester, proj.id, { judul: e.target.value })
                           }
                           placeholder="Contoh: Poster Digital Kearifan Lokal Cirebon"
-                          className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                         />
                       </label>
                       <label className="block">
-                        <span className="text-xs font-medium text-slate-700">Tema P5</span>
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                          Tema P5
+                        </span>
                         <input
                           type="text"
                           value={proj.tema}
@@ -533,11 +544,11 @@ export function P5View({
                             onUpdateProject(semester, proj.id, { tema: e.target.value })
                           }
                           placeholder="Kearifan Lokal / Kebekerjaan"
-                          className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                         />
                       </label>
                       <label className="block md:col-span-3">
-                        <span className="text-xs font-medium text-slate-700">
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                           Deskripsi Singkat Proyek
                         </span>
                         <textarea
@@ -548,19 +559,19 @@ export function P5View({
                             onUpdateProject(semester, proj.id, { deskripsi: e.target.value })
                           }
                           placeholder="Jelaskan tujuan, kegiatan utama, dan produk akhir proyek..."
-                          className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                         />
                       </label>
                     </div>
 
                     {/* Active dimensions selector */}
-                    <div className="border-t border-slate-100 pt-4">
+                    <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="text-xs font-semibold text-slate-800">
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                             Dimensi P5 yang Dinilai ({projDims.length}/{P5_DIMENSIONS.length} aktif)
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             Pilih dimensi yang relevan dengan proyek ini (minimal 1 dimensi). Hanya dimensi terpilih yang dinilai dan dicetak di rapor.
                           </p>
                         </div>
@@ -568,7 +579,7 @@ export function P5View({
                           <button
                             type="button"
                             onClick={() => handleSelectAllDimensions(proj)}
-                            className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                            className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                           >
                             Pilih Semua (6)
                           </button>
@@ -582,10 +593,10 @@ export function P5View({
                           return (
                             <label
                               key={dim.id}
-                              className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 transition-colors cursor-pointer ${
+                              className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 transition-colors ${
                                 checked
-                                  ? 'border-slate-300 bg-slate-50/70'
-                                  : 'border-slate-200 bg-white hover:bg-slate-50/40'
+                                  ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-600/60 dark:bg-emerald-950/35'
+                                  : 'border-slate-200 bg-white hover:bg-slate-50/70 dark:border-slate-700/80 dark:bg-slate-800/40 dark:hover:bg-slate-800/70'
                               }`}
                             >
                               <input
@@ -597,13 +608,13 @@ export function P5View({
                                     ? 'Minimal 1 dimensi harus tetap aktif'
                                     : undefined
                                 }
-                                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 shrink-0"
+                                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800"
                               />
                               <span className="min-w-0">
-                                <span className="block text-xs font-medium text-slate-800">
+                                <span className="block text-xs font-medium text-slate-800 dark:text-slate-100">
                                   {dim.label}
                                 </span>
-                                <span className="block text-[11px] text-slate-500">
+                                <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                                   {dim.subLabel}
                                 </span>
                               </span>
@@ -621,7 +632,7 @@ export function P5View({
       ) : (
         <div className="space-y-4">
           {/* Search, Filter, Collapse & Quick-Fill Toolbar */}
-          <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3.5 sm:px-4 sm:py-3">
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:px-4 sm:py-3 dark:border-slate-700/80 dark:bg-slate-900">
             {/* Row 1: Search & Filter */}
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative w-full sm:max-w-xs">
@@ -631,28 +642,28 @@ export function P5View({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama / NIS..."
-                  className="w-full rounded-md border border-slate-200 bg-slate-50/60 py-2 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 sm:py-1.5"
+                  className="w-full rounded-md border border-slate-300 bg-slate-50/70 py-2 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:bg-slate-800 dark:focus:ring-emerald-500"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Hapus pencarian"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
-              <div className="grid w-full grid-cols-2 items-center gap-1 rounded-md bg-slate-100 p-0.5 sm:inline-flex sm:w-auto shrink-0">
+              <div className="grid w-full grid-cols-2 items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-0.5 sm:inline-flex sm:w-auto shrink-0 dark:border-slate-700 dark:bg-slate-800">
                 <button
                   type="button"
                   onClick={() => setStatusFilter('all')}
                   className={`rounded px-2.5 py-2 text-center text-[11px] font-medium transition-colors tabular-nums whitespace-nowrap sm:py-1 sm:text-xs ${
                     statusFilter === 'all'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   Semua ({sortedStudents.length})
@@ -662,8 +673,8 @@ export function P5View({
                   onClick={() => setStatusFilter('incomplete')}
                   className={`rounded px-2.5 py-2 text-center text-[11px] font-medium transition-colors tabular-nums whitespace-nowrap sm:py-1 sm:text-xs ${
                     statusFilter === 'incomplete'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   Belum Lengkap ({incompleteCount})
@@ -674,11 +685,11 @@ export function P5View({
                   className={`col-span-2 rounded px-2.5 py-2 text-center text-[11px] font-medium transition-colors tabular-nums whitespace-nowrap sm:col-span-1 sm:py-1 sm:text-xs ${
                     statusFilter === 'empty_note'
                       ? emptyNoteCount > 0
-                        ? 'bg-white text-amber-800 shadow-xs'
-                        : 'bg-white text-slate-900 shadow-xs'
+                        ? 'bg-white text-amber-800 shadow-xs dark:bg-amber-600 dark:text-white'
+                        : 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
                       : emptyNoteCount > 0
-                      ? 'text-amber-800 hover:bg-amber-50/70'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'text-amber-800 hover:bg-amber-50/70 dark:text-amber-300 dark:hover:bg-amber-950/60'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   Catatan Kosong ({emptyNoteCount})
@@ -687,12 +698,12 @@ export function P5View({
             </div>
 
             {/* Row 2: Collapse & Quick Actions */}
-            <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-2.5 sm:flex sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid grid-cols-2 gap-2 border-t border-slate-200 pt-2.5 sm:flex sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
               <button
                 type="button"
                 onClick={toggleAllCollapsed}
                 disabled={filteredStudents.length === 0}
-                className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:px-3 sm:py-1.5"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:px-3 sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 {allVisibleCollapsed ? (
                   <>
@@ -722,7 +733,7 @@ export function P5View({
                     ? 'Seluruh siswa sudah memiliki Catatan Proses pada proyek ini'
                     : `Isi Catatan Proses massal untuk ${emptyNoteCount} siswa yang masih kosong`
                 }
-                className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 whitespace-nowrap tabular-nums sm:hidden"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 whitespace-nowrap tabular-nums sm:hidden dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-500"
               >
                 <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
@@ -746,21 +757,21 @@ export function P5View({
                       ? 'Seluruh siswa sudah memiliki Catatan Proses pada proyek ini'
                       : `Isi Catatan Proses massal untuk ${emptyNoteCount} siswa yang masih kosong`
                   }
-                  className="hidden items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 whitespace-nowrap tabular-nums sm:inline-flex"
+                  className="hidden items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 whitespace-nowrap tabular-nums sm:inline-flex dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-500"
                 >
                   <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" />
                   {emptyNoteCount === 0
                     ? 'Semua Catatan Terisi'
                     : `Terapkan Catatan (${emptyNoteCount} kosong)`}
                 </button>
-                <div className="inline-flex w-full items-center justify-between rounded-md border border-slate-200 bg-slate-50/70 p-0.5 sm:w-auto">
+                <div className="inline-flex w-full items-center justify-between rounded-md border border-slate-300 bg-slate-50/70 p-0.5 sm:w-auto dark:border-slate-600 dark:bg-slate-800">
                   <select
                     aria-label="Pilih predikat default"
                     value={defaultPredicate}
                     onChange={(e) =>
                       setDefaultPredicate(e.target.value as Exclude<P5Predicate, ''>)
                     }
-                    className="bg-transparent px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none sm:px-2.5 sm:py-1"
+                    className="bg-transparent px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none sm:px-2.5 sm:py-1 dark:bg-slate-800 dark:text-slate-100"
                   >
                     {PREDICATES.map((p) => (
                       <option key={p} value={p}>
@@ -773,7 +784,7 @@ export function P5View({
                     onClick={handleFillEmptyDimensions}
                     disabled={sortedStudents.length === 0}
                     title="Mengisi seluruh dimensi yang masih kosong tanpa menimpa pilihan manual"
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:flex-initial sm:py-1"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:flex-initial sm:py-1 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                   >
                     <Sparkles className="h-3.5 w-3.5 shrink-0" />
                     Isi Default ({defaultPredicate})
@@ -784,29 +795,29 @@ export function P5View({
           </div>
 
           {/* Active Project Summary */}
-          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-3 sm:px-5 sm:py-3.5">
+          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-sm sm:px-5 sm:py-3.5 dark:border-slate-700/80 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {effectiveProjectId === 'p1' ? 'Proyek 1' : 'Proyek 2'}
                 {activeProject.tema ? ` · Tema: ${activeProject.tema}` : ''}
               </p>
-              <span className="text-[11px] font-medium text-slate-600 tabular-nums">
+              <span className="text-[11px] font-medium text-slate-600 tabular-nums dark:text-slate-300">
                 {activeDimensions.length} dimensi dinilai
               </span>
             </div>
-            <h2 className="mt-0.5 break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base">
+            <h2 className="mt-0.5 break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base dark:text-slate-100">
               {activeProject.judul || 'Belum ada judul proyek — atur di tab Pengaturan Proyek'}
             </h2>
             {activeProject.deskripsi && (
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {activeProject.deskripsi}
               </p>
             )}
-            <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-600 sm:gap-x-4">
+            <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-200 pt-2 text-[11px] text-slate-600 sm:gap-x-4 dark:border-slate-800 dark:text-slate-400">
               {PREDICATES.map((p) => (
                 <span key={p}>
-                  <strong className="font-semibold text-slate-900">{p}</strong> ={' '}
-                  {P5_PREDICATE_INFO[p].title}
+                  <strong className="font-semibold text-slate-900 dark:text-slate-100">{p}</strong>{' '}
+                  = {P5_PREDICATE_INFO[p].title}
                 </span>
               ))}
             </div>
@@ -814,11 +825,11 @@ export function P5View({
 
           {/* Per-student matrix */}
           {sortedStudents.length === 0 ? (
-            <div className="rounded-lg border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600 sm:p-10">
+            <div className="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600 shadow-sm sm:p-10 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-400">
               Belum ada data peserta didik.
             </div>
           ) : filteredStudents.length === 0 ? (
-            <div className="rounded-lg border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600">
+            <div className="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600 shadow-sm dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-400">
               {statusFilter === 'empty_note' && !searchQuery.trim() && emptyNoteCount === 0
                 ? 'Seluruh siswa sudah memiliki Catatan Proses pada proyek ini.'
                 : 'Tidak ada siswa yang sesuai dengan pencarian atau filter.'}
@@ -835,28 +846,28 @@ export function P5View({
                 return (
                   <div
                     key={student.id}
-                    className="rounded-lg border border-slate-200 bg-white overflow-hidden"
+                    className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900"
                   >
                     <button
                       type="button"
                       onClick={() => toggleStudentCard(student.id)}
                       aria-expanded={!isCollapsed}
-                      className="flex w-full flex-col items-start gap-2 px-3.5 py-3 text-left transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+                      className="flex w-full flex-col items-start gap-2 px-3.5 py-3 text-left transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 dark:hover:bg-slate-800/50"
                     >
                       <div className="flex w-full min-w-0 items-start gap-2 sm:w-auto sm:items-center sm:gap-2.5">
                         {isCollapsed ? (
                           <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 sm:mt-0" />
                         ) : (
-                          <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 sm:mt-0" />
+                          <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 sm:mt-0 dark:text-slate-400" />
                         )}
                         <div className="min-w-0 flex-1">
-                          <h3 className="break-words text-sm font-semibold uppercase leading-snug text-slate-900 sm:truncate">
-                            <span className="mr-1.5 font-mono text-[11px] font-normal text-slate-400 tabular-nums sm:mr-2 sm:text-xs">
+                          <h3 className="break-words text-sm font-semibold uppercase leading-snug text-slate-900 sm:truncate dark:text-slate-100">
+                            <span className="mr-1.5 font-mono text-[11px] font-normal text-slate-400 tabular-nums sm:mr-2 sm:text-xs dark:text-slate-500">
                               {String(student.noUrut).padStart(2, '0')}
                             </span>
                             {student.namaLengkap}
                           </h3>
-                          <p className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
+                          <p className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                             NIS {student.nis || '-'}
                           </p>
                         </div>
@@ -866,7 +877,7 @@ export function P5View({
                         {isComplete && isNoteEmpty && (
                           <span
                             title="Seluruh dimensi aktif sudah terisi, tetapi Catatan Proses masih kosong. Lengkapi sebelum mencetak rapor."
-                            className="cursor-help inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 whitespace-nowrap"
+                            className="cursor-help inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 whitespace-nowrap dark:border-amber-700/50 dark:bg-amber-950/60 dark:text-amber-300"
                           >
                             Catatan kosong
                           </span>
@@ -879,10 +890,10 @@ export function P5View({
                               ? 'Seluruh dimensi sudah dinilai, lengkapi Catatan Proses sebelum mencetak rapor'
                               : 'Penilaian dimensi dan Catatan Proses lengkap'
                           }
-                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium tabular-nums whitespace-nowrap ${
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium tabular-nums whitespace-nowrap ${
                             isComplete
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-amber-50 text-amber-700'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-700/50 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-700/50 dark:bg-amber-950/60 dark:text-amber-300'
                           }`}
                         >
                           {isComplete && <Check className="h-3 w-3" />}
@@ -892,29 +903,29 @@ export function P5View({
                     </button>
 
                     {!isCollapsed && (
-                      <div className="border-t border-slate-100 px-3.5 pb-4 pt-3 sm:px-5">
+                      <div className="border-t border-slate-200 px-3.5 pb-4 pt-3 sm:px-5 dark:border-slate-800">
                         <div className="grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
                           {activeDimensions.map((dim) => {
                             const selected = assess.dimensi[dim.id] ?? '';
                             return (
                               <div
                                 key={dim.id}
-                                className="flex flex-col gap-2 rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:py-2"
+                                className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:py-2 dark:border-slate-700 dark:bg-slate-800/60"
                               >
                                 <div className="min-w-0">
-                                  <p className="text-xs font-medium leading-snug text-slate-800">
+                                  <p className="text-xs font-medium leading-snug text-slate-800 dark:text-slate-100">
                                     {dim.label}
                                   </p>
-                                  <p className="line-clamp-2 text-[11px] leading-snug text-slate-500 sm:truncate">
+                                  <p className="line-clamp-2 text-[11px] leading-snug text-slate-500 sm:truncate dark:text-slate-400">
                                     {dim.subLabel}
                                   </p>
                                 </div>
-                                <div className="grid grid-cols-4 gap-0.5 rounded-md bg-slate-200/70 p-0.5 sm:inline-flex sm:items-center sm:shrink-0">
+                                <div className="grid grid-cols-4 gap-0.5 rounded-md border border-slate-200 bg-slate-200/70 p-0.5 sm:inline-flex sm:items-center sm:shrink-0 dark:border-slate-600 dark:bg-slate-900">
                                   {PREDICATES.map((pred) => {
                                     const isActive = selected === pred;
                                     const activeStyle =
                                       pred === 'SB' || pred === 'BSH'
-                                        ? 'bg-emerald-700 text-white'
+                                        ? 'bg-emerald-600 text-white'
                                         : pred === 'MB'
                                         ? 'bg-amber-600 text-white'
                                         : 'bg-rose-600 text-white';
@@ -929,7 +940,7 @@ export function P5View({
                                         className={`rounded py-2 text-[11px] font-semibold transition-colors sm:w-9 sm:py-1 ${
                                           isActive
                                             ? activeStyle
-                                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                                            : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                                         }`}
                                       >
                                         {pred}
@@ -946,7 +957,7 @@ export function P5View({
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <label
                               htmlFor={`catatan-${student.id}`}
-                              className="text-xs font-medium text-slate-700"
+                              className="text-xs font-medium text-slate-700 dark:text-slate-300"
                             >
                               Catatan Proses
                             </label>
@@ -959,7 +970,7 @@ export function P5View({
                                   sourceName: student.namaLengkap,
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 sm:py-0.5"
+                              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 sm:py-0.5 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                             >
                               <Copy className="h-3 w-3" />
                               Terapkan ke Semua
@@ -972,7 +983,7 @@ export function P5View({
                             value={assess.catatanProses}
                             onChange={(e) => setCatatan(student.id, e.target.value)}
                             placeholder="Tuliskan perkembangan sikap dan kontribusi peserta didik selama proyek..."
-                            className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:text-xs"
+                            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:text-xs dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                           />
                         </div>
                       </div>
@@ -988,21 +999,21 @@ export function P5View({
       {/* Bulk Catatan Proses Modal */}
       {bulkNoteModal.open && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-[1px] sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="bulk-p5-note-title"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-3.5">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-3.5 dark:border-slate-800">
               <div>
                 <h2
                   id="bulk-p5-note-title"
-                  className="text-sm font-semibold text-slate-900"
+                  className="text-sm font-semibold text-slate-900 dark:text-slate-100"
                 >
                   Terapkan Catatan Proses ke Semua Siswa
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {effectiveProjectId === 'p1' ? 'Proyek 1' : 'Proyek 2'} · Semester{' '}
                   {toRoman(semester)}
                   {bulkNoteModal.sourceName ? (
@@ -1019,7 +1030,7 @@ export function P5View({
                   setBulkNoteModal({ open: false, text: '', sourceName: '' })
                 }
                 aria-label="Tutup modal"
-                className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:p-1"
+                className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:p-1 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1030,7 +1041,7 @@ export function P5View({
                 <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                   <label
                     htmlFor="bulk-p5-note-textarea"
-                    className="text-xs font-medium text-slate-700"
+                    className="text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
                     Teks Catatan Proses
                   </label>
@@ -1044,7 +1055,7 @@ export function P5View({
                           sourceName: firstNonEmptyNote.sourceName,
                         }))
                       }
-                      className="text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:underline"
+                      className="text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
                     >
                       Ambil dari catatan terisi
                     </button>
@@ -1059,22 +1070,25 @@ export function P5View({
                     setBulkNoteModal((prev) => ({ ...prev, text: e.target.value }))
                   }
                   placeholder="Tuliskan catatan proses yang ingin diterapkan ke siswa pada proyek aktif..."
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm leading-relaxed text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 sm:text-xs"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:text-xs dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
                 />
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Pilih mode penerapan ke {sortedStudents.length} siswa pada proyek aktif (
-                <span className="font-medium text-slate-700">{emptyNoteCount} kosong</span>):
+                <span className="font-medium text-slate-700 dark:text-slate-200">
+                  {emptyNoteCount} kosong
+                </span>
+                ):
               </p>
             </div>
 
-            <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5">
+            <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5 dark:border-slate-800 dark:bg-slate-900/70">
               <button
                 type="button"
                 onClick={() =>
                   setBulkNoteModal({ open: false, text: '', sourceName: '' })
                 }
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:w-auto sm:py-1.5"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:w-auto sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 Batal
               </button>
@@ -1082,14 +1096,14 @@ export function P5View({
                 type="button"
                 disabled={emptyNoteCount === 0}
                 onClick={() => handleApplyBulkCatatan('empty_only')}
-                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 tabular-nums sm:w-auto sm:py-1.5"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 tabular-nums sm:w-auto sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 Isi baris kosong saja ({emptyNoteCount})
               </button>
               <button
                 type="button"
                 onClick={() => handleApplyBulkCatatan('overwrite_all')}
-                className="w-full rounded-md bg-slate-900 px-3 py-2.5 text-xs font-medium text-white hover:bg-slate-800 sm:w-auto sm:py-1.5"
+                className="w-full rounded-md bg-slate-900 px-3 py-2.5 text-xs font-medium text-white hover:bg-slate-800 sm:w-auto sm:py-1.5 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
                 Timpa semua siswa
               </button>

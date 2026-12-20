@@ -16,7 +16,7 @@ const MAX_LOGO_BYTES = 1024 * 1024; // 1 MB
 const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg']);
 
 const inputClass =
-  'mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900';
+  'mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500';
 
 export function SchoolSettingsView({
   state,
@@ -93,21 +93,23 @@ export function SchoolSettingsView({
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="border-b border-slate-200 pb-5 sm:pb-6">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+      <div className="border-b border-slate-200 pb-5 sm:pb-6 dark:border-slate-800">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
           Biodata Sekolah
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-slate-600">
+        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
           Satu sumber data identitas sekolah untuk sampul, halaman identitas, header nilai, dan kolom tanda tangan rapor cetak F4 (215 × 330 mm).
         </p>
       </div>
 
       {/* Section 1: Identitas Sekolah */}
-      <section className="rounded-lg border border-slate-200 bg-white">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:p-6">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900">
+        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:p-6 dark:border-slate-800">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Identitas Sekolah</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Identitas Sekolah
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Sesuaikan dengan data pokok pendidikan (Dapodik) sekolah.
             </p>
           </div>
@@ -116,7 +118,7 @@ export function SchoolSettingsView({
               src={school.logoDataUrl || '/assets/aistudio/logo_2479db13.png'}
               alt="Logo sekolah"
               referrerPolicy="no-referrer"
-              className="h-12 w-12 rounded-md border border-slate-200 bg-white object-contain p-1 shrink-0"
+              className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700"
             />
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -130,7 +132,7 @@ export function SchoolSettingsView({
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   Unggah Logo
@@ -143,14 +145,20 @@ export function SchoolSettingsView({
                       onUpdateSchool({ logoDataUrl: undefined });
                       onNotify('Logo dikembalikan ke bawaan.');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 dark:border-rose-700/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Reset Logo
                   </button>
                 )}
               </div>
-              <p className={`mt-1.5 text-[11px] ${logoError ? 'text-rose-600 font-medium' : 'text-slate-500'}`}>
+              <p
+                className={`mt-1.5 text-[11px] ${
+                  logoError
+                    ? 'font-medium text-rose-600 dark:text-rose-400'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
                 {logoError ?? 'PNG/JPG, maks. 1 MB'}
               </p>
             </div>
@@ -159,7 +167,9 @@ export function SchoolSettingsView({
 
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-4 sm:gap-y-5 sm:p-6 md:grid-cols-2 lg:grid-cols-3">
           <label className="block md:col-span-2 lg:col-span-1">
-            <span className="text-xs font-medium text-slate-700">Nama Sekolah</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Nama Sekolah
+            </span>
             <input
               type="text"
               value={school.namaSekolah}
@@ -168,7 +178,7 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">NPSN</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">NPSN</span>
             <input
               type="text"
               value={school.npsn}
@@ -177,7 +187,9 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">NIS / NSS / NDS</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              NIS / NSS / NDS
+            </span>
             <input
               type="text"
               value={school.nisNssNds}
@@ -187,7 +199,9 @@ export function SchoolSettingsView({
           </label>
 
           <label className="block md:col-span-2">
-            <span className="text-xs font-medium text-slate-700">Alamat Sekolah</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Alamat Sekolah
+            </span>
             <input
               type="text"
               value={school.alamat}
@@ -196,7 +210,9 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Kode Pos</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Kode Pos
+            </span>
             <input
               type="text"
               value={school.kodePos}
@@ -206,7 +222,9 @@ export function SchoolSettingsView({
           </label>
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Kelurahan / Desa</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Kelurahan / Desa
+            </span>
             <input
               type="text"
               value={school.kelurahan}
@@ -215,7 +233,9 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Kecamatan</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Kecamatan
+            </span>
             <input
               type="text"
               value={school.kecamatan}
@@ -224,7 +244,9 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Kota / Kabupaten</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Kota / Kabupaten
+            </span>
             <input
               type="text"
               value={school.kotaKabupaten}
@@ -234,7 +256,9 @@ export function SchoolSettingsView({
           </label>
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Provinsi</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Provinsi
+            </span>
             <input
               type="text"
               value={school.provinsi}
@@ -243,7 +267,9 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Telepon</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Telepon
+            </span>
             <input
               type="text"
               value={school.telepon}
@@ -252,7 +278,9 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Website</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Website
+            </span>
             <input
               type="text"
               value={school.website}
@@ -262,7 +290,7 @@ export function SchoolSettingsView({
           </label>
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Email</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Email</span>
             <input
               type="email"
               value={school.email}
@@ -271,8 +299,9 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">
-              Program Keahlian <span className="font-normal text-slate-400">(Default)</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Program Keahlian{' '}
+              <span className="font-normal text-slate-400 dark:text-slate-500">(Default)</span>
             </span>
             <input
               type="text"
@@ -280,13 +309,14 @@ export function SchoolSettingsView({
               onChange={(e) => onUpdateSchool({ programKeahlian: e.target.value })}
               className={inputClass}
             />
-            <span className="mt-1 block text-[11px] text-slate-500">
+            <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
               Hanya digunakan sebagai nilai default sekolah.
             </span>
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">
-              Konsentrasi Keahlian <span className="font-normal text-slate-400">(Default)</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Konsentrasi Keahlian{' '}
+              <span className="font-normal text-slate-400 dark:text-slate-500">(Default)</span>
             </span>
             <input
               type="text"
@@ -294,13 +324,15 @@ export function SchoolSettingsView({
               onChange={(e) => onUpdateSchool({ konsentrasiKeahlian: e.target.value })}
               className={inputClass}
             />
-            <span className="mt-1 block text-[11px] text-slate-500">
+            <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
               Hanya digunakan sebagai nilai default sekolah.
             </span>
           </label>
 
           <label className="block md:col-span-1 lg:col-span-2">
-            <span className="text-xs font-medium text-slate-700">Nama Kepala Sekolah</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Nama Kepala Sekolah
+            </span>
             <input
               type="text"
               value={school.namaKepalaSekolah}
@@ -309,7 +341,7 @@ export function SchoolSettingsView({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
               NIP / NUPTK / NIY Kepala Sekolah
             </span>
             <input
@@ -319,7 +351,7 @@ export function SchoolSettingsView({
               placeholder="-"
               className={`${inputClass} font-mono tabular-nums`}
             />
-            <span className="mt-1 block text-[11px] text-slate-500">
+            <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
               Jika dikosongkan atau diisi &ldquo;-&rdquo;, baris NIP dicetak rapi sebagai &ldquo;-&rdquo;.
             </span>
           </label>
@@ -327,13 +359,13 @@ export function SchoolSettingsView({
       </section>
 
       {/* Section 2: Pengaturan Umum Rapor (Default) */}
-      <section className="rounded-lg border border-slate-200 bg-white">
-        <div className="flex flex-col justify-between gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:p-6">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900">
+        <div className="flex flex-col justify-between gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:p-6 dark:border-slate-800">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Pengaturan Umum Rapor (Default)
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Digunakan otomatis sebagai nilai awal untuk kelas yang belum mengatur Tahun Pelajaran atau Titi Mangsa sendiri. Data kelas dan wali kelas dikelola di menu Manajemen Kelas &amp; Akun.
             </p>
           </div>
@@ -342,7 +374,7 @@ export function SchoolSettingsView({
               type="button"
               onClick={() => setApplyModalOpen(true)}
               disabled={applyingAll || classCount === 0}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-auto"
+              className="inline-flex items-center justify-center gap-1.5 self-start rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap shrink-0 sm:self-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {applyingAll ? (
                 <>
@@ -361,37 +393,45 @@ export function SchoolSettingsView({
 
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-4 sm:gap-y-5 sm:p-6 md:grid-cols-2 lg:grid-cols-4">
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Tahun Pelajaran Aktif</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Tahun Pelajaran Aktif
+            </span>
             <input
               type="text"
               value={school.defaultTahunPelajaran ?? ''}
               onChange={(e) => onUpdateSchool({ defaultTahunPelajaran: e.target.value })}
               placeholder="Contoh: 2026/2027"
-              className={`${inputClass} text-slate-900 tabular-nums`}
+              className={`${inputClass} tabular-nums`}
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Tempat Titi Mangsa Default</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Tempat Titi Mangsa Default
+            </span>
             <input
               type="text"
               value={school.defaultTempatTitiMangsa ?? ''}
               onChange={(e) => onUpdateSchool({ defaultTempatTitiMangsa: e.target.value })}
               placeholder="Contoh: Cirebon"
-              className={`${inputClass} text-slate-900`}
+              className={inputClass}
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Tanggal Titi Mangsa Default</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Tanggal Titi Mangsa Default
+            </span>
             <input
               type="date"
               value={school.defaultTanggalTitiMangsa ?? ''}
               onChange={(e) => onUpdateSchool({ defaultTanggalTitiMangsa: e.target.value })}
-              className={`${inputClass} font-mono text-slate-900 tabular-nums`}
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </label>
           <div className="flex flex-col justify-end pb-2">
-            <span className="text-xs text-slate-500">Pratinjau Titi Mangsa</span>
-            <p className="mt-1 text-sm font-medium text-slate-900">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Pratinjau Titi Mangsa
+            </span>
+            <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
               {resolvedTempat}, {formatDateId(resolvedTanggal)}
             </p>
           </div>
