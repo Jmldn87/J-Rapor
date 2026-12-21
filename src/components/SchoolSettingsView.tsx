@@ -16,7 +16,7 @@ const MAX_LOGO_BYTES = 1024 * 1024; // 1 MB
 const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg']);
 
 const inputClass =
-  'mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500';
+  'mt-1.5 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500';
 
 export function SchoolSettingsView({
   state,
@@ -92,8 +92,8 @@ export function SchoolSettingsView({
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <div className="border-b border-slate-200 pb-5 sm:pb-6 dark:border-slate-800">
+    <div className="space-y-5 sm:space-y-8">
+      <div className="border-b border-slate-200 pb-4 sm:pb-6 dark:border-slate-800">
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
           Biodata Sekolah
         </h1>
@@ -113,14 +113,14 @@ export function SchoolSettingsView({
               Sesuaikan dengan data pokok pendidikan (Dapodik) sekolah.
             </p>
           </div>
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <img
               src={school.logoDataUrl || '/assets/aistudio/logo_2479db13.png'}
               alt="Logo sekolah"
               referrerPolicy="no-referrer"
-              className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700"
+              className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 sm:h-12 sm:w-12 dark:border-slate-700"
             />
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   ref={logoInputRef}
@@ -132,7 +132,7 @@ export function SchoolSettingsView({
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   Unggah Logo
@@ -145,7 +145,7 @@ export function SchoolSettingsView({
                       onUpdateSchool({ logoDataUrl: undefined });
                       onNotify('Logo dikembalikan ke bawaan.');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 dark:border-rose-700/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 dark:border-rose-700/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Reset Logo
@@ -374,17 +374,17 @@ export function SchoolSettingsView({
               type="button"
               onClick={() => setApplyModalOpen(true)}
               disabled={applyingAll || classCount === 0}
-              className="inline-flex items-center justify-center gap-1.5 self-start rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap shrink-0 sm:self-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-center text-xs font-medium leading-tight text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:whitespace-nowrap sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {applyingAll ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                   Menerapkan...
                 </>
               ) : (
                 <>
-                  <CalendarCheck className="h-3.5 w-3.5" />
-                  Terapkan Titi Mangsa ke Semua Kelas
+                  <CalendarCheck className="h-3.5 w-3.5 shrink-0" />
+                  <span>Terapkan Titi Mangsa ke Semua Kelas</span>
                 </>
               )}
             </button>
@@ -392,7 +392,7 @@ export function SchoolSettingsView({
         </div>
 
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-4 sm:gap-y-5 sm:p-6 md:grid-cols-2 lg:grid-cols-4">
-          <label className="block">
+          <label className="block min-w-0">
             <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Tahun Pelajaran Aktif
             </span>
@@ -404,7 +404,7 @@ export function SchoolSettingsView({
               className={`${inputClass} tabular-nums`}
             />
           </label>
-          <label className="block">
+          <label className="block min-w-0">
             <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Tempat Titi Mangsa Default
             </span>
@@ -416,7 +416,7 @@ export function SchoolSettingsView({
               className={inputClass}
             />
           </label>
-          <label className="block">
+          <label className="block min-w-0">
             <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Tanggal Titi Mangsa Default
             </span>
@@ -427,8 +427,8 @@ export function SchoolSettingsView({
               className={`${inputClass} font-mono tabular-nums`}
             />
           </label>
-          <div className="flex flex-col justify-end pb-2">
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex flex-col justify-end rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-0 md:pb-2 dark:border-slate-700/80 dark:bg-slate-800/60 md:dark:bg-transparent">
+            <span className="text-[11px] text-slate-500 sm:text-xs dark:text-slate-400">
               Pratinjau Titi Mangsa
             </span>
             <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">

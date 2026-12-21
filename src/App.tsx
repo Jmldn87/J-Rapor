@@ -246,6 +246,7 @@ function ERaporApp() {
   const dirtyAcademicRef = useRef<Set<string>>(new Set());
   const dirtyP5Ref = useRef<Set<AcademicSemester>>(new Set());
   const dirtyPklRef = useRef<Set<string>>(new Set());
+  const workspaceRequestIdRef = useRef(0);
 
   const notify = useCallback((message: string) => {
     setToast(message);
@@ -383,9 +384,11 @@ function ERaporApp() {
   // Load workspace whenever active class changes
   const loadWorkspaceForClass = useCallback(
     async (cls: ClassRoom, school: SchoolProfile, allClasses: ClassRoom[], user: UserProfile) => {
+      const requestId = ++workspaceRequestIdRef.current;
       setWorkspaceLoading(true);
       try {
         const loadedState = await fetchClassWorkspace(cls, school);
+        if (requestId !== workspaceRequestIdRef.current) return;
         const validSemesters = getAllowedSemestersForGrade(cls.gradeLevel);
         const normalizedState = validSemesters.includes(loadedState.activeSemester)
           ? loadedState
@@ -398,13 +401,18 @@ function ERaporApp() {
             fetchAllClassesProgress(allClasses),
             listAllUsers().catch(() => [] as UserProfile[]),
           ]);
+          if (requestId !== workspaceRequestIdRef.current) return;
           setAllClassesProgress(progress);
           setAllUsers(usersList);
         }
       } catch {
-        notify('Gagal memuat data ruang kerja kelas dari Firestore.');
+        if (requestId === workspaceRequestIdRef.current) {
+          notify('Gagal memuat data ruang kerja kelas dari Firestore.');
+        }
       } finally {
-        setWorkspaceLoading(false);
+        if (requestId === workspaceRequestIdRef.current) {
+          setWorkspaceLoading(false);
+        }
       }
     },
     [notify]
@@ -754,6 +762,11 @@ function ERaporApp() {
         .then(() => {
           setLastSavedAt(new Date());
           setSaveStatus('saved');
+          if (currentUserRef.current?.role === 'admin') {
+            fetchAllClassesProgress(classesRef.current)
+              .then(setAllClassesProgress)
+              .catch(() => {});
+          }
         })
         .catch(() => {
           setSaveStatus('error');
@@ -801,6 +814,11 @@ function ERaporApp() {
         .then(() => {
           setLastSavedAt(new Date());
           setSaveStatus('saved');
+          if (currentUserRef.current?.role === 'admin') {
+            fetchAllClassesProgress(classesRef.current)
+              .then(setAllClassesProgress)
+              .catch(() => {});
+          }
         })
         .catch(() => {
           setSaveStatus('error');
@@ -845,6 +863,11 @@ function ERaporApp() {
       op.then(() => {
         setLastSavedAt(new Date());
         setSaveStatus('saved');
+        if (currentUserRef.current?.role === 'admin') {
+          fetchAllClassesProgress(classesRef.current)
+            .then(setAllClassesProgress)
+            .catch(() => {});
+        }
       }).catch(() => {
         setSaveStatus('error');
         notify('Gagal menyimpan hasil impor siswa ke Firestore.');

@@ -51,7 +51,7 @@ interface ClassesUsersViewProps {
 }
 
 const inputClass =
-  'mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500';
+  'mt-1.5 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500';
 
 function createSafeClassId(name: string): string {
   const slug = name
@@ -455,12 +455,12 @@ export function ClassesUsersView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-200/75 p-1 dark:border-slate-700/80 dark:bg-slate-800/90">
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
+          <div className="grid w-full grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-200/75 p-1 sm:flex sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/90">
             <button
               type="button"
               onClick={() => setTab('classes')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 whitespace-nowrap shrink-0 ${
+              className={`rounded-md px-2.5 py-2 text-center text-xs font-medium transition-colors sm:px-3.5 sm:py-1.5 whitespace-nowrap ${
                 tab === 'classes'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -471,13 +471,13 @@ export function ClassesUsersView({
             <button
               type="button"
               onClick={() => setTab('users')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 whitespace-nowrap shrink-0 ${
+              className={`rounded-md px-2.5 py-2 text-center text-xs font-medium transition-colors sm:px-3.5 sm:py-1.5 whitespace-nowrap ${
                 tab === 'users'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
-              Akun Pengguna ({users.length})
+              Akun ({users.length})
             </button>
           </div>
 
@@ -485,7 +485,7 @@ export function ClassesUsersView({
             <button
               type="button"
               onClick={openNewClassModal}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <Plus className="h-3.5 w-3.5" />
               Tambah Kelas
@@ -494,7 +494,7 @@ export function ClassesUsersView({
             <button
               type="button"
               onClick={openNewUserModal}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <UserPlus className="h-3.5 w-3.5" />
               Tambah Akun
@@ -564,12 +564,12 @@ export function ClassesUsersView({
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                     {!isSelected && (
                       <button
                         type="button"
                         onClick={() => onSelectClass(cls.id)}
-                        className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-emerald-600 dark:hover:border-emerald-600 dark:hover:text-white"
+                        className="inline-flex min-h-[36px] flex-1 items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-emerald-600 dark:hover:border-emerald-600 dark:hover:text-white"
                       >
                         Pilih Kelas
                       </button>
@@ -579,7 +579,9 @@ export function ClassesUsersView({
                       onClick={() => openEditClassModal(cls)}
                       title="Edit Kelas"
                       aria-label={`Edit ${cls.name}`}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 ${
+                        isSelected ? 'flex-1' : ''
+                      }`}
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       Edit
@@ -590,7 +592,7 @@ export function ClassesUsersView({
                       disabled={classes.length <= 1}
                       title="Hapus Kelas"
                       aria-label={`Hapus ${cls.name}`}
-                      className="rounded-md border border-slate-300 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-300 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -749,11 +751,11 @@ export function ClassesUsersView({
                 onChange={(e) => setUserQuery(e.target.value)}
                 placeholder="Cari nama atau email..."
                 aria-label="Cari akun pengguna"
-                className="w-full rounded-md border border-slate-300 bg-slate-50/70 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:bg-slate-800 dark:focus:ring-emerald-500"
+                className="w-full rounded-md border border-slate-300 bg-slate-50/70 py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-600 sm:py-1.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-500 dark:focus:bg-slate-800 dark:focus:ring-emerald-500"
               />
             </div>
 
-            <div className="inline-flex flex-wrap items-center gap-1 self-start rounded-lg border border-slate-200 bg-slate-100 p-1 sm:self-auto dark:border-slate-700 dark:bg-slate-800">
+            <div className="grid w-full grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-800">
               {(
                 [
                   { id: 'all', label: 'Semua' },
@@ -765,7 +767,7 @@ export function ClassesUsersView({
                   key={opt.id}
                   type="button"
                   onClick={() => setUserRoleFilter(opt.id)}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`rounded-md px-2.5 py-1.5 text-center text-xs font-medium transition-colors whitespace-nowrap sm:px-3 sm:py-1 ${
                     userRoleFilter === opt.id
                       ? 'bg-white text-slate-900 shadow-xs dark:bg-emerald-600 dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -824,7 +826,7 @@ export function ClassesUsersView({
                               NIP/NIY: {u.nip.trim()}
                             </p>
                           )}
-                          <p className="truncate font-mono text-xs text-slate-600 dark:text-slate-300">
+                          <p className="break-all font-mono text-[11px] text-slate-600 sm:text-xs dark:text-slate-300">
                             {u.email}
                           </p>
                         </div>
@@ -847,16 +849,16 @@ export function ClassesUsersView({
                                 : 'Belum ditugaskan'
                             }`}
                       </p>
-                      <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
+                      <div className="flex items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                         <button
                           type="button"
                           onClick={() => openEditUserModal(u)}
                           title="Edit Akun"
                           aria-label={`Edit ${u.name}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                          className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                         >
                           <Pencil className="h-3.5 w-3.5" />
-                          Edit
+                          Edit Akun
                         </button>
                         <span title={toggleTitle} className="inline-flex">
                           <button
@@ -865,7 +867,7 @@ export function ClassesUsersView({
                             onClick={() => handleToggleActive(u)}
                             title={toggleTitle}
                             aria-label={toggleTitle}
-                            className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
                           >
                             {u.isActive ? (
                               <UserX className="h-4 w-4" />
@@ -881,7 +883,7 @@ export function ClassesUsersView({
                             onClick={() => setDeleteUserTarget(u)}
                             title={deleteTitle}
                             aria-label={deleteTitle}
-                            className="rounded-md border border-slate-300 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -1026,21 +1028,21 @@ export function ClassesUsersView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6 dark:border-slate-700/80 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800">
+              <h2 className="truncate pr-2 text-base font-semibold text-slate-900 dark:text-slate-100">
                 {classModal.isNew ? 'Tambah Kelas Baru' : `Edit Kelas ${classModal.data.name}`}
               </h2>
               <button
                 type="button"
                 onClick={() => setClassModal(null)}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="shrink-0 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveClass} className="mt-4 space-y-4">
+            <form onSubmit={handleSaveClass} className="flex-1 overflow-y-auto px-4 pb-4 pt-4 sm:px-6 sm:pb-6 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -1274,18 +1276,18 @@ export function ClassesUsersView({
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end sm:gap-2.5 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setClassModal(null)}
-                  className="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex w-full items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:w-auto sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={classSaving}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                 >
                   {classSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Simpan Kelas
@@ -1303,27 +1305,26 @@ export function ClassesUsersView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6 dark:border-slate-700/80 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800">
+              <h2 className="truncate pr-2 text-base font-semibold text-slate-900 dark:text-slate-100">
                 {userModal.isNew ? 'Tambah Akun Pengguna Baru' : `Edit Akun: ${userModal.name}`}
               </h2>
               <button
                 type="button"
                 onClick={() => setUserModal(null)}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="shrink-0 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {userFormError && (
-              <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/60 dark:text-rose-300">
-                {userFormError}
-              </div>
-            )}
-
-            <form onSubmit={handleSaveUser} className="mt-4 space-y-4">
+            <form onSubmit={handleSaveUser} className="flex-1 overflow-y-auto px-4 pb-4 pt-4 sm:px-6 sm:pb-6 space-y-4">
+              {userFormError && (
+                <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/60 dark:text-rose-300">
+                  {userFormError}
+                </div>
+              )}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block sm:col-span-2">
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -1448,14 +1449,14 @@ export function ClassesUsersView({
                 Akun Aktif (dapat login ke sistem)
               </label>
 
-              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5 dark:border-slate-800">
                 <div>
                   {!userModal.isNew && (
                     <button
                       type="button"
                       onClick={handleSendPasswordReset}
                       disabled={resetSending || !userModal.email}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 sm:w-auto sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       {resetSending ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1466,18 +1467,18 @@ export function ClassesUsersView({
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:gap-2.5">
                   <button
                     type="button"
                     onClick={() => setUserModal(null)}
-                    className="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    className="inline-flex w-full items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:w-auto sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={userSaving}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                   >
                     {userSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     Simpan Akun

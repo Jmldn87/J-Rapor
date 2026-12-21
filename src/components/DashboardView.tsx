@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -95,6 +95,10 @@ export function DashboardView({
 }: DashboardViewProps) {
   const [studentQuery, setStudentQuery] = useState('');
 
+  useEffect(() => {
+    setStudentQuery('');
+  }, [activeClassId]);
+
   const visibleSemesters = useMemo(
     () =>
       allowedSemesters && allowedSemesters.length > 0
@@ -159,8 +163,71 @@ export function DashboardView({
     );
   }, [sortedStudents, studentQuery]);
 
-  const globalStats = useMemo(() => {
+  const activeWaliInfo = useMemo(() => {
     const classList = allClassesProgress ?? [];
+    const activeSummary = classList.find((c) => c.classRoom.id === activeClassId);
+    const usersList = allUsers ?? [];
+    const matchedAccount =
+      usersList.find(
+        (u) => u.role === 'wali_kelas' && activeClassId && u.assignedClassId === activeClassId
+      ) ??
+      (activeSummary?.classRoom.waliKelasUid
+        ? usersList.find((u) => u.uid === activeSummary.classRoom.waliKelasUid)
+        : undefined);
+    return {
+      name:
+        activeSetting.namaWaliKelas?.trim() ||
+        activeSummary?.classRoom.waliKelasName?.trim() ||
+        matchedAccount?.name?.trim() ||
+        '',
+      account: matchedAccount ?? null,
+    };
+  }, [allClassesProgress, allUsers, activeClassId, activeSetting.namaWaliKelas]);
+
+  const syncedAllClassesProgress = useMemo(() => {
+    const classList = allClassesProgress ?? [];
+    if (!activeClassId) return classList;
+    return classList.map((item) => {
+      if (item.classRoom.id !== activeClassId) return item;
+      const isSem6 = state.activeSemester === 6;
+      const pklSummary = isSem6 || item.isKelasXII ? getPklCompletion(state) : null;
+      const mainComp = isSem6
+        ? pklSummary ?? { filled: 0, total: totalStudents, percent: 0 }
+        : getGradeCompletion(state, state.activeSemester as AcademicSemester);
+      const metaComp = isSem6
+        ? null
+        : getMetaCompletion(state, state.activeSemester as AcademicSemester);
+      const p5Comp = isSem6
+        ? null
+        : getP5Completion(state, state.activeSemester as AcademicSemester);
+      return {
+        ...item,
+        classRoom: {
+          ...item.classRoom,
+          name: activeSetting.kelas || item.classRoom.name,
+          fase: activeSetting.fase,
+          activeSemester: state.activeSemester,
+          waliKelasName: activeSetting.namaWaliKelas || item.classRoom.waliKelasName,
+        },
+        studentCount: totalStudents,
+        maleCount,
+        femaleCount,
+        completionPercent: mainComp.percent,
+        completionDetail:
+          totalStudents === 0
+            ? 'Belum ada siswa'
+            : isSem6
+              ? `${mainComp.filled}/${mainComp.total} siswa PKL`
+              : `${mainComp.filled}/${mainComp.total} nilai Sem ${state.activeSemester}`,
+        ekskulPercent: metaComp?.percent,
+        p5Percent: p5Comp ? (p5Comp.total > 0 ? p5Comp.percent : null) : null,
+        pklPercent: pklSummary ? pklSummary.percent : item.pklPercent,
+      };
+    });
+  }, [allClassesProgress, activeClassId, activeSetting, state, totalStudents, maleCount, femaleCount]);
+
+  const globalStats = useMemo(() => {
+    const classList = syncedAllClassesProgress;
     const totalGlobalStudents = classList.reduce((sum, c) => sum + c.studentCount, 0);
     const totalGlobalMale = classList.reduce((sum, c) => sum + c.maleCount, 0);
     const totalGlobalFemale = classList.reduce((sum, c) => sum + c.femaleCount, 0);
@@ -191,7 +258,7 @@ export function DashboardView({
       adminAccounts,
       missingWaliAccounts,
     };
-  }, [allClassesProgress, allUsers, totalStudents, maleCount, femaleCount]);
+  }, [syncedAllClassesProgress, allUsers, totalStudents, maleCount, femaleCount]);
 
   const schoolDisplayName = state.school.namaSekolah?.trim() || DEFAULT_SCHOOL_NAME;
 
@@ -202,16 +269,23 @@ export function DashboardView({
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {schoolDisplayName} · NPSN {state.school.npsn || '-'}
+            {userRole === 'admin' && activeSetting.kelas && (
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                {' · '}Kelas {activeSetting.kelas} (Fase {activeSetting.fase})
+              </span>
+            )}
           </p>
           <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
             Dashboard J-Rapor
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            Ringkasan data peserta didik, kelengkapan nilai Kurikulum Merdeka, dan pintasan cetak rapor.
+            {userRole === 'admin'
+              ? `Ringkasan data kelas ${activeSetting.kelas || '-'}, kelengkapan nilai Kurikulum Merdeka, dan pintasan cetak rapor.`
+              : 'Ringkasan data peserta didik, kelengkapan nilai Kurikulum Merdeka, dan pintasan cetak rapor.'}
           </p>
         </div>
-        {userRole !== 'admin' && (
-          <div className="flex max-w-full items-center gap-1 rounded-lg border border-slate-200 bg-slate-200/80 p-1 self-start lg:self-auto dark:border-slate-700/80 dark:bg-slate-800/80">
+        {visibleSemesters.length > 0 && (
+          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-slate-200/80 p-1 self-start lg:self-auto dark:border-slate-700/80 dark:bg-slate-800/80">
             {visibleSemesters.map((sem) => {
               const active = state.activeSemester === sem;
               return (
@@ -233,68 +307,112 @@ export function DashboardView({
         )}
       </div>
 
-      {/* KPI Strip — Global School KPIs for Admin, Class KPIs for Wali Kelas */}
+      {/* KPI Strip — Active Class KPIs (with concise school-wide reference for Admin) */}
       {userRole === 'admin' ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Seluruh Siswa</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
-              {globalStats.totalStudents}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+            <p className="truncate text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
+              Siswa {activeSetting.kelas || 'Kelas'}
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-400">
-              {globalStats.maleCount} Laki-laki · {globalStats.femaleCount} Perempuan
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
+              {totalStudents}
+            </p>
+            <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs dark:text-slate-400">
+              <span className="sm:hidden">
+                {maleCount} L · {femaleCount} P
+              </span>
+              <span className="hidden sm:inline">
+                {maleCount} Laki-laki · {femaleCount} Perempuan
+              </span>
+            </p>
+            <p className="mt-1 text-[10px] leading-tight text-slate-400 tabular-nums sm:text-[11px] dark:text-slate-500">
+              Total sekolah: {globalStats.totalStudents} siswa
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Kelas Aktif</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
-              {globalStats.totalClasses}
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+            <p className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
+              Kelas & Fase Aktif
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 truncate dark:text-slate-400">
-              Kelas terpilih: {activeSetting.kelas || '-'} (Fase {activeSetting.fase})
+            <p className="mt-1.5 break-words text-xl font-bold leading-tight tracking-tight text-slate-900 sm:mt-2 sm:text-3xl dark:text-slate-100">
+              {activeSetting.kelas || '-'}
+            </p>
+            <p className="mt-1 text-[11px] leading-snug text-slate-600 sm:mt-1.5 sm:text-xs dark:text-slate-400">
+              Fase {activeSetting.fase} · Sem {toRoman(state.activeSemester)} · {activeSetting.tahunPelajaran}
+            </p>
+            <p className="mt-1 text-[10px] leading-tight text-slate-400 tabular-nums sm:text-[11px] dark:text-slate-500">
+              {globalStats.totalClasses} kelas terdaftar
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => onNavigate('classes_users')}
-            className="group rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-5 dark:border-slate-700/80 dark:bg-slate-900 dark:hover:border-emerald-500/60 dark:hover:bg-slate-800/80"
+            className="group min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-5 dark:border-slate-700/80 dark:bg-slate-900 dark:hover:border-emerald-500/60 dark:hover:bg-slate-800/80"
           >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Akun Wali Kelas</p>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-400 transition-colors group-hover:text-emerald-700 dark:text-slate-500 dark:group-hover:text-emerald-400">
-                Kelola
+            <div className="flex items-start justify-between gap-1">
+              <p className="truncate text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
+                Wali Kelas ({activeSetting.kelas || '-'})
+              </p>
+              <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-medium text-slate-400 transition-colors group-hover:text-emerald-700 sm:text-[11px] dark:text-slate-500 dark:group-hover:text-emerald-400">
+                <span className="hidden sm:inline">Kelola</span>
                 <ArrowRight className="h-3 w-3" />
               </span>
             </div>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl dark:text-slate-100">
-              {globalStats.totalWaliAccounts}
+            <p className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug tracking-tight text-slate-900 sm:mt-2 sm:text-base dark:text-slate-100">
+              {activeWaliInfo.name || 'Belum ditetapkan'}
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-400">
-              {globalStats.activeWaliAccounts} akun aktif · {globalStats.adminAccounts} admin
-            </p>
-            {globalStats.missingWaliAccounts > 0 && (
-              <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-amber-700 tabular-nums dark:text-amber-300">
-                <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                {globalStats.missingWaliAccounts} wali kelas belum punya akun
+            {activeWaliInfo.account ? (
+              <p
+                className={`mt-1 flex items-center gap-1 text-[11px] font-medium leading-tight sm:text-xs ${
+                  activeWaliInfo.account.isActive
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-rose-600 dark:text-rose-400'
+                }`}
+              >
+                {activeWaliInfo.account.isActive ? (
+                  <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                )}
+                <span>{activeWaliInfo.account.isActive ? 'Akun aktif' : 'Akun nonaktif'}</span>
+              </p>
+            ) : (
+              <p className="mt-1 flex items-start gap-1 text-[11px] font-medium leading-tight text-amber-700 sm:items-center sm:text-xs dark:text-amber-300">
+                <AlertCircle className="mt-0.5 h-3 w-3 shrink-0 text-amber-600 sm:mt-0 dark:text-amber-400" aria-hidden="true" />
+                <span>Belum punya akun</span>
               </p>
             )}
+            <p className="mt-1 text-[10px] leading-tight text-slate-400 tabular-nums sm:text-[11px] dark:text-slate-500">
+              {globalStats.activeWaliAccounts}/{globalStats.totalClasses} berakun · {globalStats.adminAccounts} admin
+            </p>
           </button>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Progres Input</p>
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 dark:border-slate-700/80 dark:bg-slate-900">
+            <p className="truncate text-[11px] font-medium leading-tight text-slate-500 sm:text-xs dark:text-slate-400">
+              {isPklActive ? 'Kelengkapan PKL' : `Nilai Sem ${toRoman(state.activeSemester)}`}
+            </p>
             <p
               className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl ${
-                globalStats.avgCompletionPercent >= 100
+                activeMainCompletion.percent >= 100
                   ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  : activeMainCompletion.percent > 0
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-slate-900 dark:text-slate-100'
               }`}
             >
-              {globalStats.avgCompletionPercent}%
+              {activeMainCompletion.percent}%
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-400">
-              {globalStats.completedClassesCount} dari {globalStats.totalClasses} kelas tuntas 100%
+            <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums sm:mt-1.5 sm:text-xs dark:text-slate-400">
+              {activeMainCompletion.filled}/{activeMainCompletion.total}{' '}
+              {isPklActive ? 'siswa selesai' : 'entri nilai terisi'}
+            </p>
+            <p className="mt-1 truncate text-[10px] leading-tight text-slate-400 tabular-nums sm:text-[11px] dark:text-slate-500">
+              {isPklActive
+                ? `Rata-rata sekolah: ${globalStats.avgCompletionPercent}%`
+                : `Ekskul ${activeEkskulCompletion?.percent ?? 0}% · P5 ${
+                    activeSecondaryCompletion?.total ? `${activeSecondaryCompletion.percent}%` : '-'
+                  }`}
             </p>
           </div>
         </div>
@@ -494,15 +612,15 @@ export function DashboardView({
       )}
 
       {/* Admin: All-Classes Progress Summary */}
-      {userRole === 'admin' && allClassesProgress && allClassesProgress.length > 0 && (
+      {userRole === 'admin' && syncedAllClassesProgress.length > 0 && (
         <section className="space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 Ringkasan Progres Semua Kelas
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Pantau progres pengisian rapor tiap rombongan belajar. Klik aksi untuk langsung mengelola atau mencetak kelas tersebut.
+              <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                {globalStats.totalClasses} kelas · {globalStats.totalStudents} siswa ({globalStats.maleCount} L · {globalStats.femaleCount} P) · rata-rata {globalStats.avgCompletionPercent}% · {globalStats.completedClassesCount}/{globalStats.totalClasses} kelas tuntas.
               </p>
             </div>
             <button
@@ -517,7 +635,7 @@ export function DashboardView({
 
           {/* Mobile separated cards */}
           <div className="space-y-3 md:hidden">
-            {allClassesProgress.map((item) => {
+            {syncedAllClassesProgress.map((item) => {
               const isCurrentCls = item.classRoom.id === activeClassId;
               const isEmptyClass = item.studentCount === 0;
               const isSem6 = item.classRoom.activeSemester === 6;
@@ -525,58 +643,84 @@ export function DashboardView({
                 <div
                   key={item.classRoom.id}
                   onClick={() => onSelectClass?.(item.classRoom.id)}
-                  className={`cursor-pointer rounded-xl border p-4 shadow-sm transition-colors ${
+                  className={`cursor-pointer rounded-xl border p-3.5 shadow-sm transition-colors ${
                     isCurrentCls
                       ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-600/60 dark:bg-emerald-950/30'
                       : 'border-slate-200/90 bg-white hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:hover:bg-slate-800/80'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {item.classRoom.name}
-                      {isCurrentCls && (
-                        <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                          · Aktif
-                        </span>
-                      )}
-                    </p>
-                    <span className="text-xs font-semibold text-slate-800 tabular-nums dark:text-slate-100">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {item.classRoom.name}
+                        {isCurrentCls && (
+                          <span className="ml-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                            · Aktif
+                          </span>
+                        )}
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                        Fase {item.classRoom.fase} · Sem {toRoman(item.classRoom.activeSemester)} ·{' '}
+                        {item.studentCount} siswa
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 tabular-nums dark:bg-slate-800 dark:text-slate-100">
                       {item.completionPercent}%
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Fase {item.classRoom.fase} · Sem {toRoman(item.classRoom.activeSemester)} ·{' '}
-                    {item.studentCount} siswa · Wali: {item.classRoom.waliKelasName || '-'}
+                  <p className="mt-1 truncate text-[11px] text-slate-600 dark:text-slate-400">
+                    Wali: <span className="font-medium text-slate-800 dark:text-slate-200">{item.classRoom.waliKelasName || 'Belum ditetapkan'}</span>
                   </p>
-                  <div className="mt-2.5 space-y-1.5">
+                  <div className="mt-2.5 space-y-2">
                     <ProgressBar percent={item.completionPercent} />
-                    <p className="text-[11px] text-slate-600 tabular-nums dark:text-slate-300">
-                      {isEmptyClass
-                        ? 'Belum ada siswa'
-                        : isSem6
-                          ? `PKL ${item.pklPercent ?? item.completionPercent}% (${item.completionDetail})`
-                          : `Nilai ${item.completionPercent}% · Ekskul ${item.ekskulPercent ?? 0}% · P5 ${
-                              item.p5Percent !== null && item.p5Percent !== undefined
-                                ? `${item.p5Percent}%`
-                                : '-'
-                            }${
-                              item.isKelasXII &&
-                              item.pklPercent !== null &&
-                              item.pklPercent !== undefined &&
-                              item.pklPercent > 0
-                                ? ` · PKL ${item.pklPercent}%`
-                                : ''
-                            }`}
-                    </p>
+                    {isEmptyClass ? (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Belum ada siswa terdaftar
+                      </p>
+                    ) : isSem6 ? (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                        <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          PKL <span className="font-semibold">{item.pklPercent ?? item.completionPercent}%</span>
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {item.completionDetail}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                        <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          Nilai <span className="font-semibold">{item.completionPercent}%</span>
+                        </span>
+                        <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          Ekskul <span className="font-semibold">{item.ekskulPercent ?? 0}%</span>
+                        </span>
+                        <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          P5{' '}
+                          <span className="font-semibold">
+                            {item.p5Percent !== null && item.p5Percent !== undefined
+                              ? `${item.p5Percent}%`
+                              : '-'}
+                          </span>
+                        </span>
+                        {item.isKelasXII &&
+                          item.pklPercent !== null &&
+                          item.pklPercent !== undefined &&
+                          item.pklPercent > 0 && (
+                            <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                              PKL <span className="font-semibold">{item.pklPercent}%</span>
+                            </span>
+                          )}
+                      </div>
+                    )}
                   </div>
-                  <div className="mt-3 flex justify-end border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                  <div className="mt-3 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectClass?.(item.classRoom.id);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                         isCurrentCls
                           ? 'border-slate-900 bg-slate-900 text-white dark:border-emerald-500 dark:bg-emerald-600'
                           : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white'
@@ -584,12 +728,12 @@ export function DashboardView({
                     >
                       {isEmptyClass ? (
                         <>
-                          <ArrowRight className="h-3 w-3" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                           Pilih / Kelola
                         </>
                       ) : (
                         <>
-                          <Printer className="h-3 w-3" />
+                          <Printer className="h-3.5 w-3.5" />
                           Lihat / Cetak
                         </>
                       )}
@@ -614,7 +758,7 @@ export function DashboardView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {allClassesProgress.map((item) => {
+                {syncedAllClassesProgress.map((item) => {
                   const isCurrentCls = item.classRoom.id === activeClassId;
                   const isEmptyClass = item.studentCount === 0;
                   const isSem6 = item.classRoom.activeSemester === 6;
@@ -836,15 +980,61 @@ export function DashboardView({
                 </span>
               </button>
 
-              {p5NeedsAttention && (
+              {isPklActive ? (
                 <button
                   type="button"
-                  onClick={() => onNavigate('p5')}
-                  className="inline-flex items-center gap-1 font-medium text-amber-700 transition-colors hover:underline tabular-nums dark:text-amber-300"
+                  onClick={() => onNavigate('pkl')}
+                  className="inline-flex items-center gap-1 text-left transition-colors hover:underline"
                 >
-                  <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                  P5: {activeSecondaryCompletion?.total === 0 ? 'Belum aktif' : `${activeSecondaryCompletion?.percent ?? 0}%`}
+                  {pklAttendanceNotesReady.ready ? (
+                    <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  ) : (
+                    <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  )}
+                  <span
+                    className={`font-medium tabular-nums ${
+                      pklAttendanceNotesReady.ready
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-amber-700 dark:text-amber-300'
+                    }`}
+                  >
+                    PKL: {pklAttendanceNotesReady.filled}/{pklAttendanceNotesReady.total} lengkap
+                  </span>
                 </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('extracurricular')}
+                    className="inline-flex items-center gap-1 text-left transition-colors hover:underline"
+                  >
+                    {(activeEkskulCompletion?.percent ?? 0) >= 100 ? (
+                      <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    ) : (
+                      <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                    )}
+                    <span
+                      className={`font-medium tabular-nums ${
+                        (activeEkskulCompletion?.percent ?? 0) >= 100
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      Ekskul: {activeEkskulCompletion?.percent ?? 0}%
+                    </span>
+                  </button>
+
+                  {p5NeedsAttention && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('p5')}
+                      className="inline-flex items-center gap-1 font-medium text-amber-700 transition-colors hover:underline tabular-nums dark:text-amber-300"
+                    >
+                      <AlertCircle className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                      P5: {activeSecondaryCompletion?.total === 0 ? 'Belum aktif' : `${activeSecondaryCompletion?.percent ?? 0}%`}
+                    </button>
+                  )}
+                </>
               )}
             </div>
 
@@ -858,21 +1048,26 @@ export function DashboardView({
                       key={sem}
                       type="button"
                       onClick={() => onChangeActiveSemester(sem)}
-                      className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                      className={`flex w-full flex-col gap-1.5 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:hover:bg-slate-800/60 ${
                         isCurrent ? 'bg-emerald-50/40 dark:bg-emerald-950/25' : ''
                       }`}
                     >
-                      <span className="font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
-                        Sem VI (PKL)
-                        {isCurrent && (
-                          <span className="ml-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                            · Aktif
-                          </span>
-                        )}
-                      </span>
-                      <div className="flex flex-1 items-center gap-2 max-w-[140px]">
+                      <div className="flex items-center justify-between gap-2 sm:justify-start">
+                        <span className="font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
+                          Sem VI (PKL)
+                          {isCurrent && (
+                            <span className="ml-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                              · Aktif
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:hidden dark:text-slate-400">
+                          {pkl.filled}/{pkl.total} siswa
+                        </span>
+                      </div>
+                      <div className="flex w-full items-center gap-2 sm:max-w-[140px] sm:flex-1">
                         <ProgressBar percent={pkl.percent} />
-                        <span className="w-8 text-right font-medium text-slate-700 tabular-nums dark:text-slate-200">
+                        <span className="w-8 shrink-0 text-right font-medium text-slate-700 tabular-nums dark:text-slate-200">
                           {pkl.percent}%
                         </span>
                       </div>
@@ -890,21 +1085,26 @@ export function DashboardView({
                     key={sem}
                     type="button"
                     onClick={() => onChangeActiveSemester(sem)}
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                    className={`flex w-full flex-col gap-1.5 px-4 py-2.5 text-left text-xs transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:hover:bg-slate-800/60 ${
                       isCurrent ? 'bg-emerald-50/40 dark:bg-emerald-950/25' : ''
                     }`}
                   >
-                    <span className="font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
-                      Sem {toRoman(sem)}
-                      {isCurrent && (
-                        <span className="ml-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                          · Aktif
-                        </span>
-                      )}
-                    </span>
-                    <div className="flex flex-1 items-center gap-2 max-w-[140px]">
+                    <div className="flex items-center justify-between gap-2 sm:justify-start">
+                      <span className="font-medium text-slate-900 whitespace-nowrap dark:text-slate-100">
+                        Sem {toRoman(sem)}
+                        {isCurrent && (
+                          <span className="ml-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                            · Aktif
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-[11px] text-slate-500 tabular-nums whitespace-nowrap sm:hidden dark:text-slate-400">
+                        Ekskul {m.percent}% · P5 {p.total > 0 ? `${p.percent}%` : '-'}
+                      </span>
+                    </div>
+                    <div className="flex w-full items-center gap-2 sm:max-w-[140px] sm:flex-1">
                       <ProgressBar percent={g.percent} />
-                      <span className="w-8 text-right font-medium text-slate-700 tabular-nums dark:text-slate-200">
+                      <span className="w-8 shrink-0 text-right font-medium text-slate-700 tabular-nums dark:text-slate-200">
                         {g.percent}%
                       </span>
                     </div>
@@ -1355,19 +1555,19 @@ export function DashboardView({
             <button
               type="button"
               onClick={onExportJson}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="inline-flex w-full max-w-full items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2.5 text-center text-xs font-medium leading-tight text-white transition-colors hover:bg-slate-800 sm:w-auto sm:whitespace-nowrap sm:py-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
-              <Download className="h-3.5 w-3.5" />
-              {userRole === 'admin' ? 'Backup Semua Kelas' : 'Export Backup JSON'}
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{userRole === 'admin' ? 'Backup Semua Kelas' : 'Export Backup JSON'}</span>
             </button>
             {userRole === 'admin' && (
               <button
                 type="button"
                 onClick={onImportJsonClick}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="inline-flex w-full max-w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-center text-xs font-medium leading-tight text-slate-700 transition-colors hover:bg-slate-50 sm:w-auto sm:whitespace-nowrap sm:py-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
-                <Upload className="h-3.5 w-3.5" />
-                Import Kelas: {activeSetting.kelas || '-'}
+                <Upload className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Import Kelas: {activeSetting.kelas || '-'}</span>
               </button>
             )}
           </div>
@@ -1375,10 +1575,10 @@ export function DashboardView({
             <button
               type="button"
               onClick={onResetDemoClick}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-white px-3.5 py-2.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 whitespace-nowrap shrink-0 sm:w-auto sm:py-2 dark:border-rose-700/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/80"
+              className="inline-flex w-full max-w-full items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-white px-3.5 py-2.5 text-center text-xs font-medium leading-tight text-rose-700 transition-colors hover:bg-rose-50 sm:w-auto sm:whitespace-nowrap sm:py-2 dark:border-rose-700/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/80"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset Kelas Terpilih: {activeSetting.kelas || '-'}
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Reset Kelas: {activeSetting.kelas || '-'}</span>
             </button>
           )}
         </div>

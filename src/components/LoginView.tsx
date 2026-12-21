@@ -38,8 +38,29 @@ function mapFirebaseAuthError(error: unknown, context: 'login' | 'reset' = 'logi
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code?: unknown }).code)
       : '';
+  const message =
+    typeof error === 'object' && error !== null && 'message' in error
+      ? String((error as { message?: unknown }).message)
+      : '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : 'domain ini';
+
+  if (code) {
+    console.error('[Firebase Auth]', code, message);
+  } else if (message) {
+    console.error('[Firebase Auth]', message);
+  }
 
   switch (code) {
+    case 'auth/unauthorized-domain':
+      return `Domain "${host}" belum diizinkan di Firebase Console. Tambahkan domain tersebut di Authentication → Settings → Authorized domains.`;
+    case 'auth/invalid-api-key':
+      return 'Konfigurasi Firebase API Key tidak valid. Periksa variabel lingkungan di Vercel.';
+    case 'auth/app-not-authorized':
+      return `Aplikasi tidak diizinkan menggunakan domain "${host}". Periksa Authorized domains dan pembatasan API Key di Google Cloud Console.`;
+    case 'auth/web-storage-unsupported':
+      return 'Browser tidak mendukung penyimpanan web atau cookie diblokir. Coba gunakan browser lain atau izinkan cookie.';
+    case 'auth/internal-error':
+      return `Terjadi gangguan internal layanan login Firebase. Pastikan domain "${host}" sudah terdaftar di Authorized domains.`;
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/invalid-login-credentials':
@@ -72,10 +93,15 @@ function mapFirebaseAuthError(error: unknown, context: 'login' | 'reset' = 'logi
       return 'Pop-up login diblokir oleh browser. Izinkan pop-up untuk situs ini.';
     case 'auth/account-exists-with-different-credential':
       return 'Email ini sudah terdaftar menggunakan metode login lain.';
-    default:
+    default: {
+      if (message.includes('referer') || message.includes('HTTP_REFERER')) {
+        return `Akses API Key diblokir untuk domain "${host}". Tambahkan https://${host}/* pada HTTP referrers di Google Cloud Console.`;
+      }
+      const suffix = code ? ` (Kode: ${code})` : '';
       return context === 'reset'
-        ? 'Gagal mengirim tautan atur ulang kata sandi. Silakan coba beberapa saat lagi.'
-        : 'Gagal masuk ke sistem. Silakan coba beberapa saat lagi.';
+        ? `Gagal mengirim tautan atur ulang kata sandi. Silakan coba beberapa saat lagi.${suffix}`
+        : `Gagal masuk ke sistem. Silakan coba beberapa saat lagi.${suffix}`;
+    }
   }
 }
 
@@ -264,7 +290,7 @@ export function LoginView({
       </section>
 
       {/* Right Panel (Desktop Split-Screen) / Full-Viewport (Mobile) — Unified Dark Glassmorphism */}
-      <main className="relative flex h-full flex-col items-center justify-center gap-5 overflow-hidden px-5 py-6 sm:gap-6 lg:col-span-5 lg:px-10 xl:px-14">
+      <main className="relative flex h-full flex-col items-center justify-center gap-2 overflow-y-auto px-5 py-2.5 lg:col-span-5 lg:px-10 xl:px-14 [@media(min-height:740px)]:gap-4 [@media(min-height:740px)]:py-6">
         {/* Mobile full-bleed school photo backdrop + slate-emerald gradient + subtle grid */}
         <div
           aria-hidden="true"
@@ -306,8 +332,8 @@ export function LoginView({
         />
 
         {/* Unified transparent branding header (Mobile & Desktop) */}
-        <div className="relative z-10 flex flex-col items-center text-center">
-          <div className="flex h-18 w-18 items-center justify-center rounded-2xl border border-emerald-400/50 bg-emerald-950/60 p-2 shadow-[0_0_24px_rgba(16,185,129,0.25)] ring-4 ring-emerald-500/15 backdrop-blur-md sm:h-20 sm:w-20">
+        <div className="relative z-10 flex shrink-0 flex-col items-center text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-950/60 p-1 shadow-[0_0_20px_rgba(16,185,129,0.25)] ring-4 ring-emerald-500/15 backdrop-blur-md [@media(min-height:740px)]:h-16 [@media(min-height:740px)]:w-16 [@media(min-height:740px)]:rounded-2xl [@media(min-height:740px)]:p-1.5">
             {!logoFailed ? (
               <img
                 src={SCHOOL_LOGO_SRC}
@@ -317,42 +343,42 @@ export function LoginView({
                 className="h-full w-full object-contain"
               />
             ) : (
-              <span className="text-lg font-bold text-emerald-300">JR</span>
+              <span className="text-sm font-bold text-emerald-300 [@media(min-height:740px)]:text-lg">JR</span>
             )}
           </div>
 
-          <h1 className="mt-3 text-3xl font-bold leading-none tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold leading-none tracking-tight text-white [@media(min-height:740px)]:mt-2.5 [@media(min-height:740px)]:text-3xl">
             <span className="text-emerald-400">J</span>-Rapor
           </h1>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-white/95 sm:text-sm">
+          <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-white/95 [@media(min-height:740px)]:mt-1 [@media(min-height:740px)]:text-xs">
             {LOGIN_SCHOOL_NAME}
           </p>
         </div>
 
         {/* Unified Dark Glassmorphism Login Card (Mobile & Desktop) */}
-        <div className="relative z-10 w-full max-w-sm lg:max-w-[400px]">
-          <div className="w-full overflow-hidden rounded-2xl border border-white/15 bg-slate-900/65 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
-            <div className="space-y-3.5 sm:space-y-4">
+        <div className="relative z-10 w-full max-w-sm shrink-0 lg:max-w-[400px]">
+          <div className="w-full overflow-hidden rounded-2xl border border-white/15 bg-slate-900/65 px-4 py-3.5 shadow-2xl backdrop-blur-xl [@media(min-height:740px)]:p-6">
+            <div className="space-y-2.5 [@media(min-height:740px)]:space-y-3.5">
               {displayError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-950/65 px-3 py-2.5 text-xs leading-snug text-rose-100"
+                  className="flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-950/65 px-3 py-2 text-[11px] leading-snug text-rose-100 [@media(min-height:740px)]:text-xs"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300 [@media(min-height:740px)]:h-4 [@media(min-height:740px)]:w-4" aria-hidden="true" />
                   <span>{displayError}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-2.5 [@media(min-height:740px)]:space-y-3.5">
                 <div>
                   <label
                     htmlFor="login-email"
-                    className="flex items-center gap-1.5 text-xs font-medium text-slate-200"
+                    className="flex items-center gap-1.5 text-[11px] font-medium text-slate-200 [@media(min-height:740px)]:text-xs"
                   >
                     <Mail className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
                     <span>Alamat Email</span>
                   </label>
-                  <div className="relative mt-1.5">
+                  <div className="relative mt-1 [@media(min-height:740px)]:mt-1.5">
                     <input
                       id="login-email"
                       name="email"
@@ -366,7 +392,7 @@ export function LoginView({
                       }}
                       placeholder="nama@gmail.com"
                       disabled={isBusy}
-                      className="block w-full rounded-xl border border-white/15 bg-slate-950/65 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:opacity-60"
+                      className="block w-full rounded-xl border border-white/15 bg-slate-950/65 px-3.5 py-2 text-[13px] text-white placeholder:text-slate-400 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:opacity-60 [@media(min-height:740px)]:py-2.5 [@media(min-height:740px)]:text-sm"
                     />
                   </div>
                 </div>
@@ -375,7 +401,7 @@ export function LoginView({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="login-password"
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-200"
+                      className="flex items-center gap-1.5 text-[11px] font-medium text-slate-200 [@media(min-height:740px)]:text-xs"
                     >
                       <Lock className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
                       <span>Kata Sandi</span>
@@ -384,12 +410,12 @@ export function LoginView({
                       type="button"
                       onClick={openResetModal}
                       disabled={isBusy}
-                      className="text-xs font-medium text-emerald-400 underline-offset-2 transition hover:text-emerald-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                      className="text-[11px] font-medium text-emerald-400 underline-offset-2 transition hover:text-emerald-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50 [@media(min-height:740px)]:text-xs"
                     >
                       Lupa kata sandi?
                     </button>
                   </div>
-                  <div className="relative mt-1.5">
+                  <div className="relative mt-1 [@media(min-height:740px)]:mt-1.5">
                     <input
                       id="login-password"
                       name="password"
@@ -403,7 +429,7 @@ export function LoginView({
                       }}
                       placeholder="Masukkan kata sandi"
                       disabled={isBusy}
-                      className="block w-full rounded-xl border border-white/15 bg-slate-950/65 py-2.5 pl-3.5 pr-10 text-sm text-white placeholder:text-slate-400 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:opacity-60"
+                      className="block w-full rounded-xl border border-white/15 bg-slate-950/65 py-2 pl-3.5 pr-10 text-[13px] text-white placeholder:text-slate-400 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:opacity-60 [@media(min-height:740px)]:py-2.5 [@media(min-height:740px)]:text-sm"
                     />
                     <button
                       type="button"
@@ -419,7 +445,7 @@ export function LoginView({
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/40 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-[13px] font-semibold text-white shadow-lg shadow-emerald-950/40 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 [@media(min-height:740px)]:h-11 [@media(min-height:740px)]:text-sm"
                 >
                   {loading ? (
                     <>
@@ -435,9 +461,9 @@ export function LoginView({
                 </button>
               </form>
 
-              <div className="my-1 flex items-center gap-3">
+              <div className="my-0.5 flex items-center gap-3 [@media(min-height:740px)]:my-1">
                 <div className="h-px flex-1 bg-white/15" />
-                <span className="text-[11px] font-medium text-slate-400">atau</span>
+                <span className="text-[10px] font-medium text-slate-400 [@media(min-height:740px)]:text-[11px]">atau</span>
                 <div className="h-px flex-1 bg-white/15" />
               </div>
 
@@ -445,7 +471,7 @@ export function LoginView({
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={isBusy}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-4 text-[13px] font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 [@media(min-height:740px)]:h-11 [@media(min-height:740px)]:text-sm"
               >
                 {googleLoading ? (
                   <>
@@ -477,7 +503,7 @@ export function LoginView({
                 )}
               </button>
 
-              <div className="flex items-start gap-2 rounded-xl border border-white/15 bg-emerald-950/40 px-3 py-2.5 text-[11px] leading-snug text-slate-200/90">
+              <div className="flex items-start gap-2 rounded-xl border border-white/15 bg-emerald-950/40 px-3 py-2 text-[10.5px] leading-snug text-slate-200/90 [@media(min-height:740px)]:py-2.5 [@media(min-height:740px)]:text-[11px]">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
                 <p>
                   Belum memiliki akun wali kelas? Hubungi Admin Operator untuk pembuatan akun dan penugasan kelas.
@@ -488,8 +514,8 @@ export function LoginView({
         </div>
 
         {/* Unified footer (Mobile & Desktop) */}
-        <footer className="relative z-10 text-center">
-          <p className="text-xs text-slate-200/90">
+        <footer className="relative z-10 shrink-0 text-center">
+          <p className="text-[11px] text-slate-200/90 [@media(min-height:740px)]:text-xs">
             Crafted by <span className="font-semibold text-white">Jamaludin, S.Kom</span>
           </p>
         </footer>
